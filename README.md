@@ -41,29 +41,29 @@ Responses are `Content-Type: application/json; charset=utf-8` with `Cache-Contro
 
 ## Data
 
-**Source:** Turkish Ministry of Energy and Natural Resources (ETKB), *2024 National Energy Balance Table* — revision r1 dated **15 November 2025** (as cited in the page footnotes), in thousand tonnes of oil equivalent (**ktoe**), **net calorific value**. `1 ktoe = 11.63 GWh`.
+**Source:** Turkish Ministry of Energy and Natural Resources (ETKB), *2025 National Energy Balance Table* — published **13 November 2026** (as cited in the page footnotes), in thousand tonnes of oil equivalent (**ktoe**), **net calorific value**. `1 ktoe = 11.63 GWh`.
 
 **Electrification rate definition** (the "July 2026 revision" noted in the header comments of `worker/src/model-data.js` and `tools/dev_api_server.py`; the pages themselves carry no revision date):
 
 ```
 rate = electricity / final consumption of the five sectors
-     = 26,340.5 / 120,829.9 ktoe = 21.80 %
+     = 27,271.5 / 126,380.9 ktoe = 21.58 %
 ```
 
-- The denominator is the sum of the five end-use sectors only. **Non-energy use** (petrochemical feedstock, bitumen, etc.: 6,397.7 ktoe) and the **statistical difference** (1,372.7 ktoe) are excluded. Both constants remain in the worker for reference only.
+- The denominator is the sum of the five end-use sectors only. **Non-energy use** (petrochemical feedstock, bitumen, etc.: 6,801.4 ktoe) and the **statistical difference** (425.8 ktoe; total final consumption minus the sector total, as the 2025 table leaves the row total blank) are excluded. Both constants remain in the worker for reference only.
 - This definition is directly comparable with the National Energy Plan's 2020 baseline (21.8 %).
 - "Fossil fuels" in the charts means *all non-electric final consumption*; it is predominantly fossil but includes small amounts of biomass, solar heat and geothermal heat.
 
-Sector baselines held in the worker (ktoe, 2024):
+Sector baselines held in the worker (ktoe, 2025):
 
 | Sector | Electricity `E0` | Total `T0` | Share `s0` | Factor `r` |
 |---|---:|---:|---:|---:|
-| Industry | 11,255.8 | 38,471.5 | 29.26 % | 2.0 |
-| Transport | 206.2 | 34,472.7 | 0.60 % | 2.27 |
-| Residential | 6,419.0 | 29,147.3 | 22.02 % | 2.5 |
-| Commerce & services | 7,197.7 | 12,974.7 | 55.47 % | 2.5 |
-| Agriculture & livestock | 1,261.8 | 5,763.7 | 21.89 % | 2.5 |
-| **Total** | **26,340.5** | **120,829.9** | **21.80 %** | |
+| Industry | 11,653.6 | 39,482.0 | 29.52 % | 2.0 |
+| Transport | 301.3 | 36,584.7 | 0.82 % | 2.27 |
+| Residential | 6,558.0 | 30,685.9 | 21.37 % | 2.5 |
+| Commerce & services | 7,452.1 | 13,985.1 | 53.29 % | 2.5 |
+| Agriculture & livestock | 1,306.4 | 5,643.2 | 23.15 % | 2.5 |
+| **Total** | **27,271.5** | **126,380.9** | **21.58 %** | |
 
 Sub-sectors are balance-table rows nested under a sector (NACE code in brackets); sugar (10.81) is a subset of food (10). A parent slider's converted fraction is applied proportionally to each sub-sector, and the sub-sector slider then acts on the *remaining* fuel.
 
@@ -91,10 +91,10 @@ Sub-sector factors: iron & steel 2.0, cement 1.5, food 2.5, chemicals 2.0, texti
 | Average annual heating fuel per home, natural-gas equivalent | 950 m³ |
 | Calorific value (balance table) | 9,155 kcal/m³ → ≈ 0.870 toe ≈ 10.1 MWh per home |
 | Heat pump electricity for the same warmth | 40 % of the fuel energy (≈ 4.0 MWh per home; i.e. 2.5×) |
-| Implied national household heating fuel | ≈ 22,030 ktoe ≈ 256 TWh — below the 22,728 ktoe residential fuel total in the 2024 balance, so there is no overflow; the average also stands in for coal/wood heating in gas-equivalent terms |
-| Residential sector baseline shown on the page | electricity 74.7 TWh, fuels 264.3 TWh (22.0 % electric) |
+| Implied national household heating fuel | ≈ 22,030 ktoe ≈ 256 TWh — below the 24,128 ktoe residential fuel total in the 2025 balance, so there is no overflow; the average also stands in for coal/wood heating in gas-equivalent terms |
+| Residential sector baseline shown on the page | electricity 76.3 TWh, fuels 280.6 TWh (21.4 % electric) |
 
-Fully converted, household heating falls from ≈ 256 TWh of fuel to ≈ 102 TWh of electricity and the national rate moves from 21.80 % to ≈ 32.7 %.
+Fully converted, household heating falls from ≈ 256 TWh of fuel to ≈ 102 TWh of electricity and the national rate moves from 21.58 % to ≈ 31.9 %.
 
 ### Car fleet assumptions (`otomobil.html`)
 
@@ -218,7 +218,7 @@ The Ember Labs site (`https://ember-labs-org.github.io/turkiye-electrification-s
 ## Credits and licence
 
 Made by **Bahadır Gümüş** — <https://www.elektrifikasyon.org>.
-Data: ETKB 2024 National Energy Balance (r1, 15 Nov 2025); fleet and household statistics from TurkStat / EPDK.
+Data: ETKB 2025 National Energy Balance (published 13 Nov 2026); fleet and household statistics from TurkStat / EPDK.
 Licence: **TBD** — the only undecided item in this repository. It should be settled before the Labs handover (code and data/text may carry different licences, e.g. a permissive code licence plus CC BY 4.0 for data and text); the Turkish summary below says the same.
 
 Open items marked `TBD` outside this file: in `labs/config.js` the `BRAND.url` and the footer/disclaimer wording to be confirmed with Ember comms; see `labs/NOTES.md` §4.
@@ -235,4 +235,4 @@ Open items marked `TBD` outside this file: in `labs/config.js` the `BRAND.url` a
 
 ## Türkçe özet
 
-elektrifikasyon.org, Türkiye'nin nihai enerji tüketiminin ne ölçüde elektriklendirilebileceğini keşfetmek için dört iki dilli (TR/EN) etkileşimli sayfadan oluşur: Simülatör (sektör ve alt sektör kaydırıcıları), Elektrifikasyon Oranı Yanılgısı, Otomobillerin Elektrifikasyonu ve Hanelerin Elektrifikasyonu. Sayfalar GitHub Pages üzerinde statik olarak yayımlanır; tüm hesaplar bir Cloudflare Worker'da (kaynak `worker/src/`, tek gerçek kaynak `worker/src/model-data.js`; `tools/bundle_worker.py` ile tek dosya `worker/dist/worker.js` üretilir) sunucu tarafında yapılır ve yanıtlar ekran hassasiyetine yuvarlanarak döner, model katsayıları tarayıcıya hiç gönderilmez. Veri kaynağı ETKB 2024 Ulusal Enerji Denge Tablosu'dur (r1, 15.11.2025; bin TEP, net kalorifik değer; 1 bin TEP = 11,63 GWh). Elektrifikasyon oranı, enerji dışı tüketim ve istatistiksel fark hariç beş sektörün toplamı üzerinden tanımlanır: 26.340,5 / 120.829,9 bin TEP = %21,80 (UEP 2020 baz değeriyle uyumlu). Verim çarpanları gösterge niteliğindedir: elektrikli otomobil 3,7×, ağır vasıta 1,8×, konut ısı pompası 2,5×, sanayi ısı pompası 2×; ulaştırma kaydırıcısı 2,27× (yakıtın %40'ı otomobil, %60'ı ağır vasıta harmanı). Yerel test için `python3 tools/dev_api_server.py` çalıştırıp `http://localhost:8816/` adresini açmak yeterlidir. Ember Labs sürümü ayrı bir depodur (`ember-labs-org/turkiye-electrification-simulator`): yalnız `docs/` klasörünü içerir, `tools/publish_labs.sh` ile buradan yayımlanır, `config.js` ve `assets/style.css` dosyaları `labs/` kaplamasıyla değiştirilir ve aynı Worker'ı kullanır (Labs origin'i `ALLOWED_ORIGINS` varsayılanındadır; bkz. `labs/NOTES.md`). Yapan: Bahadır Gümüş; lisans henüz belirlenmedi.
+elektrifikasyon.org, Türkiye'nin nihai enerji tüketiminin ne ölçüde elektriklendirilebileceğini keşfetmek için dört iki dilli (TR/EN) etkileşimli sayfadan oluşur: Simülatör (sektör ve alt sektör kaydırıcıları), Elektrifikasyon Oranı Yanılgısı, Otomobillerin Elektrifikasyonu ve Hanelerin Elektrifikasyonu. Sayfalar GitHub Pages üzerinde statik olarak yayımlanır; tüm hesaplar bir Cloudflare Worker'da (kaynak `worker/src/`, tek gerçek kaynak `worker/src/model-data.js`; `tools/bundle_worker.py` ile tek dosya `worker/dist/worker.js` üretilir) sunucu tarafında yapılır ve yanıtlar ekran hassasiyetine yuvarlanarak döner, model katsayıları tarayıcıya hiç gönderilmez. Veri kaynağı ETKB 2025 Ulusal Enerji Denge Tablosu'dur (yayım 13.11.2026; bin TEP, net kalorifik değer; 1 bin TEP = 11,63 GWh). Elektrifikasyon oranı, enerji dışı tüketim ve istatistiksel fark hariç beş sektörün toplamı üzerinden tanımlanır: 27.271,5 / 126.380,9 bin TEP = %21,58 (UEP 2020 baz değeriyle uyumlu). Verim çarpanları gösterge niteliğindedir: elektrikli otomobil 3,7×, ağır vasıta 1,8×, konut ısı pompası 2,5×, sanayi ısı pompası 2×; ulaştırma kaydırıcısı 2,27× (yakıtın %40'ı otomobil, %60'ı ağır vasıta harmanı). Yerel test için `python3 tools/dev_api_server.py` çalıştırıp `http://localhost:8816/` adresini açmak yeterlidir. Ember Labs sürümü ayrı bir depodur (`ember-labs-org/turkiye-electrification-simulator`): yalnız `docs/` klasörünü içerir, `tools/publish_labs.sh` ile buradan yayımlanır, `config.js` ve `assets/style.css` dosyaları `labs/` kaplamasıyla değiştirilir ve aynı Worker'ı kullanır (Labs origin'i `ALLOWED_ORIGINS` varsayılanındadır; bkz. `labs/NOTES.md`). Yapan: Bahadır Gümüş; lisans henüz belirlenmedi.

@@ -121,8 +121,8 @@ const STR = {
               en: 'Imagine a system made up of a single service (transport only, or heating only). As the electrified share of the service rises, the energy-based electricity share climbs with a lag caused by the efficiency gap; the larger the efficiency factor, the more the curve bends downwards.' },
   cNote:    { tr: 'Kesişim rehberleri: %35 dönüşüm (dikey) enerji payında yalnızca %13–23’e karşılık gelir; %35 enerji payına (yatay) ulaşmak için %49–67 dönüşüm gerekir. Başlangıçta sektörde hiç elektrik olmadığı varsayılır.',
               en: 'Guide lines: 35% conversion (vertical) corresponds to only 13–23% of the energy share; reaching a 35% energy share (horizontal) requires 49–67% conversion. The sector is assumed to start with no electricity.' },
-  footAssump:{ tr: '<b>Varsayımlar:</b> Verim çarpanları gösterge niteliğindedir: elektrikli otomobil 3,7×, konut ısı pompası 2,5×, sanayi ısı pompası 2×, e-ağır vasıta 1,8×. Filo örneğinde tüm otomobiller aynı yolu gider; hane örneğinde tüm haneler aynı enerjiyi kullanır ve başlangıçta enerjilerinin %22’si elektriktir (2024 Türkiye konut ortalaması). Hesaplar sunucu tarafında işlenir.',
-               en: '<b>Assumptions:</b> Efficiency factors are indicative: electric car 3.7×, residential heat pump 2.5×, industrial heat pump 2×, e-heavy vehicles 1.8×. In the fleet example every car drives the same distance; in the homes example every home uses the same energy, with 22% of it already electric at the start (Türkiye’s 2024 residential average). Calculations run server-side.' },
+  footAssump:{ tr: '<b>Varsayımlar:</b> Verim çarpanları gösterge niteliğindedir: elektrikli otomobil 3,7×, konut ısı pompası 2,5×, sanayi ısı pompası 2×, e-ağır vasıta 1,8×. Filo örneğinde tüm otomobiller aynı yolu gider; hane örneğinde tüm haneler aynı enerjiyi kullanır ve başlangıçta enerjilerinin %21’i elektriktir (2025 Türkiye konut ortalaması). Hesaplar sunucu tarafında işlenir.',
+               en: '<b>Assumptions:</b> Efficiency factors are indicative: electric car 3.7×, residential heat pump 2.5×, industrial heat pump 2×, e-heavy vehicles 1.8×. In the fleet example every car drives the same distance; in the homes example every home uses the same energy, with 21% of it already electric at the start (Türkiye’s 2025 residential average). Calculations run server-side.' },
   footRead: { tr: '<b>Okuma:</b> Dönüşüm oranı hizmetin (km, ısınma ihtiyacı) elektrikleşen bölümüdür; elektrifikasyon oranı ise enerji bazlı paydır. Elektrik aynı hizmeti daha az enerjiyle verdiği için oran dönüşüm oranının altında kalır ve toplam tüketim düştükçe eğri hızlanarak kapanır.',
               en: '<b>How to read it:</b> The conversion rate is the electrified share of the service (km, heating need); the electrification rate is the energy-based share. Because electricity delivers the same service with less energy, the rate stays below the conversion rate — and as total consumption falls, the gap closes at an accelerating pace.' },
   footCopy:       ELX.FOOTER,
@@ -143,16 +143,16 @@ const STR = {
   fiAxX:    { tr: 'Elektrikliye dönüşen otomobil sayısı', en: 'Number of cars converted to electric' },
   fiAxY:    { tr: 'Elektrifikasyon oranı %', en: 'Electrification rate %' },
   haTitle:  { tr: 'Örnek hane grubu: 10 hane, teker teker ısı pompasına geçiyor', en: 'Worked homes: 10 homes, switching to heat pumps one by one' },
-  haSub:    { tr: 'On haneden oluşan bir grup düşünün; hepsi aynı enerjiyi kullanıyor ve bugün enerjilerinin %22’si ' +
-                  'elektrik (2024 Türkiye konut ortalaması). Haneler sırayla ısınmasını ısı pompasına çevirir ' +
+  haSub:    { tr: 'On haneden oluşan bir grup düşünün; hepsi aynı enerjiyi kullanıyor ve bugün enerjilerinin %21’i ' +
+                  'elektrik (2025 Türkiye konut ortalaması). Haneler sırayla ısınmasını ısı pompasına çevirir ' +
                   '(2,5 kat verimli). Hanelerin yarısı dönüştüğünde oran yalnızca %49’dur; %75’i görmek için ' +
                   '10 haneden 8’inin dönüşmesi gerekir.',
-              en: 'Picture a group of ten homes, each using the same energy, with 22% of it already electric today ' +
-                  '(Türkiye’s 2024 residential average). One by one, the homes switch their heating to heat pumps ' +
+              en: 'Picture a group of ten homes, each using the same energy, with 21% of it already electric today ' +
+                  '(Türkiye’s 2025 residential average). One by one, the homes switch their heating to heat pumps ' +
                   '(2.5× more efficient). With half the homes converted the rate is only 49%; seeing 75% takes ' +
                   '8 homes out of 10.' },
   haAxX:    { tr: 'Isı pompasına geçen hane sayısı', en: 'Number of homes switched to heat pumps' },
-  ref22:    { tr: 'Bugün: %22,0', en: 'Today: 22.0%' },
+  ref22:    { tr: 'Bugün: %21,4', en: 'Today: 21.4%' },
 };
 const T = k => STR[k][LANG];
 
@@ -298,7 +298,7 @@ function drawHane() {
     g += `<text x="${X(k)}" y="${Tm + ph + 18}" text-anchor="middle" font-size="11" fill="var(--text-muted)" style="font-variant-numeric:tabular-nums">${k}</text>`;
   }
   g += `<text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)">${T('haAxX')}</text>`;
-  // bugünkü durum rehber çizgisi (%22)
+  // bugünkü durum rehber çizgisi (konut ortalaması, 2025: %21,4)
   const base = EGRI.hane.points[0][1];
   g += `<line x1="${L}" x2="${L + pw}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--baseline)" stroke-width="1.5"/>`;
   g += `<text x="${L + pw - 4}" y="${Y(base) - 6}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${T('ref22')}</text>`;

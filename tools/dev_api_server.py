@@ -14,31 +14,31 @@ from urllib.parse import urlparse, parse_qs
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs')  # yayınlanan site: docs/
 
 SECTORS = [
-    dict(id='sanayi',    name='Sanayi',               en='Industry',                E0=11255.761101422742, T0=38471.452178493426, r=2.0),
-    dict(id='ulastirma', name='Ulaştırma',            en='Transport',               E0=206.20051372129703, T0=34472.71167457129,  r=2.27),  # oto 3,7× (%40) + ağır vasıta 1,8× (%60) harmanı
-    dict(id='konut',     name='Konut',                en='Residential',             E0=6418.997041133478,  T0=29147.333100773478, r=2.5),
-    dict(id='ticaret',   name='Ticaret ve Hizmetler', en='Commerce & Services',     E0=7197.708167958126,  T0=12974.694294357327, r=2.5),
-    dict(id='tarim',     name='Tarım ve Hayvancılık', en='Agriculture & Livestock', E0=1261.8262314097376, T0=5763.723841459738,  r=2.5),
+    dict(id='sanayi',    name='Sanayi',               en='Industry',                E0=11653.6045886, T0=39482.0045078117, r=2.0),
+    dict(id='ulastirma', name='Ulaştırma',            en='Transport',               E0=301.3253638, T0=36584.701410227986,  r=2.27),  # oto 3,7× (%40) + ağır vasıta 1,8× (%60) harmanı
+    dict(id='konut',     name='Konut',                en='Residential',             E0=6558.028925799999,  T0=30685.850654229016, r=2.5),
+    dict(id='ticaret',   name='Ticaret ve Hizmetler', en='Commerce & Services',     E0=7452.0993566,  T0=13985.114286867873, r=2.5),
+    dict(id='tarim',     name='Tarım ve Hayvancılık', en='Agriculture & Livestock', E0=1306.4234113999998, T0=5643.200411399999,  r=2.5),
 ]
-NON_ENERGY = 6397.722942750001
-STAT_DIFF = 1372.6548286009202
+NON_ENERGY = 6801.3745481000005
+STAT_DIFF = 425.83392036834266
 for s in SECTORS:
     s['F0'] = s['T0'] - s['E0']
     s['s0'] = s['E0'] / s['T0']
 
 # Alt sektörler (denge tablosu satırları; şeker Gıda'nın alt kümesidir)
 SUBSECTORS = [
-    dict(id='demircelik', parent='sanayi',    name='Demir-Çelik Ürünleri İmalatı (24)',       en='Iron & Steel Manufacturing (24)',               E0=2547.8185229776054, T0=8757.795124355576,  r=2.0),
-    dict(id='cimento',    parent='sanayi',    name='Çimento Ürünleri İmalatı (23)',           en='Cement Products Manufacturing (23)',            E0=955.7435270740481,  T0=7683.6116924662365, r=1.5),
-    dict(id='gida',       parent='sanayi',    name='Gıda Ürünleri İmalatı (10)',              en='Food Products Manufacturing (10)',              E0=795.0469970678135,  T0=3261.4601019111933, r=2.5),
-    dict(id='kimyasal',   parent='sanayi',    name='Kimyasal Ürünlerin İmalatı (20)',         en='Chemical Products Manufacturing (20)',          E0=649.1170069556434,  T0=3092.857074934663,  r=2.0),
-    dict(id='tekstil',    parent='sanayi',    name='Tekstil Ürünleri İmalatı (13)',           en='Textile Products Manufacturing (13)',           E0=1211.9245388128177, T0=2898.033267429669,  r=2.5),
-    dict(id='seramik',    parent='sanayi',    name='Seramik Ürünleri İmalatı (23)',           en='Ceramic Products Manufacturing (23)',           E0=239.74166061916384, T0=1181.0566789691636, r=2.0),
-    dict(id='demirdisi',  parent='sanayi',    name='Demir Dışı Metal Ürünlerin İmalatı (24)', en='Non-Ferrous Metal Products Manufacturing (24)', E0=425.5550367800803,  T0=1036.6141336314133, r=2.0),
-    dict(id='cam',        parent='sanayi',    name='Cam Ürünleri İmalatı (23)',               en='Glass Products Manufacturing (23)',             E0=220.1820822942405,  T0=981.6660122442404,  r=2.0),
-    dict(id='kaucuk',     parent='sanayi',    name='Kauçuk, Plastik Ürünlerin İmalatı (22)',  en='Rubber & Plastic Products Manufacturing (22)',  E0=726.3180179475685,  T0=967.6980594393715,  r=2.5),
-    dict(id='demiryolu',  parent='ulastirma', name='Demiryolları',                            en='Railways',                                      E0=140.33048226848732, T0=272.5745022684873,  r=2.5),
-    dict(id='seker',      parent='sanayi',    name='Şeker Üretimi (10.81)',                   en='Sugar Production (10.81)',                      E0=76.23441629201355,  T0=200.22867339201355, r=2.5),
+    dict(id='demircelik', parent='sanayi',    name='Demir-Çelik Ürünleri İmalatı (24)',       en='Iron & Steel Manufacturing (24)',               E0=2637.8668199999997, T0=8518.698695358094,  r=2.0),
+    dict(id='cimento',    parent='sanayi',    name='Çimento Ürünleri İmalatı (23)',           en='Cement Products Manufacturing (23)',            E0=989.5228799999999,  T0=8713.12410274231, r=1.5),
+    dict(id='gida',       parent='sanayi',    name='Gıda Ürünleri İmalatı (10)',              en='Food Products Manufacturing (10)',              E0=823.1464199999999,  T0=2848.5779188929, r=2.5),
+    dict(id='kimyasal',   parent='sanayi',    name='Kimyasal Ürünlerin İmalatı (20)',         en='Chemical Products Manufacturing (20)',          E0=672.05904,  T0=3058.50734456382,  r=2.0),
+    dict(id='tekstil',    parent='sanayi',    name='Tekstil Ürünleri İmalatı (13)',           en='Textile Products Manufacturing (13)',           E0=1254.75806, T0=2768.81022923796,  r=2.5),
+    dict(id='seramik',    parent='sanayi',    name='Seramik Ürünleri İmalatı (23)',           en='Ceramic Products Manufacturing (23)',           E0=248.21491999999995, T0=1242.603279, r=2.0),
+    dict(id='demirdisi',  parent='sanayi',    name='Demir Dışı Metal Ürünlerin İmalatı (24)', en='Non-Ferrous Metal Products Manufacturing (24)', E0=440.5952,  T0=849.555726916666, r=2.0),
+    dict(id='cam',        parent='sanayi',    name='Cam Ürünleri İmalatı (23)',               en='Glass Products Manufacturing (23)',             E0=227.96363999999997,  T0=1009.8640565999999,  r=2.0),
+    dict(id='kaucuk',     parent='sanayi',    name='Kauçuk, Plastik Ürünlerin İmalatı (22)',  en='Rubber & Plastic Products Manufacturing (22)',  E0=751.9882999999999,  T0=1152.6221087651868,  r=2.5),
+    dict(id='demiryolu',  parent='ulastirma', name='Demiryolları',                            en='Railways',                                      E0=145.2902318, T0=267.24117679999995,  r=2.5),
+    dict(id='seker',      parent='sanayi',    name='Şeker Üretimi (10.81)',                   en='Sugar Production (10.81)',                      E0=78.92907999999998,  T0=183.1598722, r=2.5),
 ]
 for s in SUBSECTORS:
     s['F0'] = s['T0'] - s['E0']
@@ -46,7 +46,7 @@ for s in SUBSECTORS:
 SECBYID = {s['id']: s for s in SECTORS}
 
 # METODOLOJİ (Tem 2026 revizyonu): Enerji Dışı Tüketim nihai tüketimden SAYILMAZ.
-# Payda = beş sektörün toplamı; baz oran 26.340,5 / 120.829,9 = %21,80.
+# Payda = beş sektörün toplamı; baz oran 27.271,5 / 126.380,9 = %21,58 (ETKB 2025 dengesi).
 E0_TOT = sum(s['E0'] for s in SECTORS)
 T0_TOT = sum(s['T0'] for s in SECTORS)
 
@@ -98,7 +98,7 @@ PARK_N_ICE = sum(g['count'] for g in PARK_GROUPS)
 PARK_S0 = PARK_EV0['count'] / PARK_N_TOTAL
 MJ_PER_TWH, KWH_PER_TWH = 3.6e9, 1e9
 # Türkiye etkisi: enerji dışı tüketim hariç nihai tüketim (sektörler toplamı)
-TR_E0, TR_T0 = 26340.5, 120829.9
+TR_E0, TR_T0 = 27271.5, 126380.9
 TEP_PER_TWH = 1000.0 / 11.63
 
 # Hane (ısı pompası) sayfası
@@ -107,10 +107,10 @@ HANE_M3 = 950
 HANE_KCAL_M3 = 9155
 HANE_HP_FACTOR = 0.40
 HANE_PER_GAS_TOE = HANE_M3 * HANE_KCAL_M3 / 1e7
-HANE_GAS_KTOE = HANE_N * HANE_PER_GAS_TOE / 1000   # ≈22.030 bin TEP (< konut yakıt toplamı 22.728)
+HANE_GAS_KTOE = HANE_N * HANE_PER_GAS_TOE / 1000   # ≈22.030 bin TEP (< konut yakıt toplamı 24.128)
 HANE_GAS_TWH = HANE_GAS_KTOE * 0.01163             # ≈256 TWh
-KONUT_E0_TWH = 6418.997041133478 * 0.01163         # ≈74,7 TWh
-KONUT_F0_TWH = 22728.33605964002 * 0.01163         # ≈264,3 TWh
+KONUT_E0_TWH = 6558.028925799999 * 0.01163         # ≈76,3 TWh
+KONUT_F0_TWH = 24127.821728429015 * 0.01163         # ≈280,6 TWh
 
 
 def hane_model(lang='tr'):

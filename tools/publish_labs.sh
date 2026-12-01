@@ -35,12 +35,14 @@ git -C "$LABS" remote get-url origin | grep -q 'ember-labs-org/turkiye-electrifi
 
 # ---- overlay checks (fail before touching anything) ----
 grep -q '<labs-worker>' "$ROOT/labs/config.js" && die "labs/config.js still carries the <labs-worker> placeholder"
-python3 - "$ROOT/labs/style.css" "$ROOT/docs/assets/style.css" <<'PY' || die "custom-property sets of labs/style.css and docs/assets/style.css differ"
+# labs/style.css must define every custom property of docs/assets/style.css; it may define more
+# (the Labs skin also restyles page-specific tokens such as --c-benzin).
+python3 - "$ROOT/labs/style.css" "$ROOT/docs/assets/style.css" <<'PY' || die "labs/style.css lacks custom properties that docs/assets/style.css defines"
 import re, sys
 def toks(p): return set(re.findall(r'--[a-zA-Z0-9-]+(?=\s*:)', open(p, encoding='utf-8').read()))
 a, b = toks(sys.argv[1]), toks(sys.argv[2])
-if a != b:
-    print('only in labs:', sorted(a - b), '\nonly in docs:', sorted(b - a), file=sys.stderr); sys.exit(1)
+if b - a:
+    print('missing in labs/style.css:', sorted(b - a), file=sys.stderr); sys.exit(1)
 PY
 if command -v osascript >/dev/null 2>&1; then
   osascript -l JavaScript -e "var s=\$.NSString.stringWithContentsOfFileEncodingError('$ROOT/labs/config.js',4,null).js; new Function(s); ''" >/dev/null \

@@ -49,8 +49,8 @@ tools/publish_labs.sh -m "Fix hane chart"   # custom commit message
 
 The script: pulls the Labs clone (`--ff-only`), mirrors `docs/` into `Labs/docs/` (deleting files that
 no longer exist upstream, excluding `CNAME`), copies the two overlay files over `config.js` and
-`assets/style.css`, verifies the overlay (no `<labs-worker>` placeholder, custom-property sets of
-`labs/style.css` and `docs/assets/style.css` identical, `config.js` parses), then commits `docs/` and
+`assets/style.css`, verifies the overlay (no `<labs-worker>` placeholder, `labs/style.css` defines every custom
+property of `docs/assets/style.css`, `config.js` parses), then commits `docs/` and
 pushes to `origin main` of the Labs repo. The commit message records the upstream commit hash.
 
 Only `docs/` is managed by the script; the Labs repo's README (and anything Ember adds there) is
@@ -59,8 +59,13 @@ left alone.
 ## 3. Keeping the overlay in step with upstream
 
 When `docs/assets/style.css` gains a token or a rule, add the same token/rule with Ember values to
-`labs/style.css` before publishing — the script refuses to publish if the custom-property name sets
-differ. When `docs/config.js` gains a field, add it to `labs/config.js` too.
+`labs/style.css` before publishing — the script refuses to publish if `labs/style.css` lacks a custom
+property that upstream defines. When `docs/config.js` gains a field, add it to `labs/config.js` too.
+
+The overlay is also edited on the Labs side (Ember's design team restyled `style.css` and added Umami
+event tracking to `config.js` in the Labs repo). Before publishing, pull the Labs clone and copy any
+newer `docs/config.js` / `docs/assets/style.css` from it back into `labs/` here; otherwise the publish
+would overwrite their changes.
 
 ## 4. Open items (TBD)
 

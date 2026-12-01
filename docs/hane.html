@@ -214,46 +214,46 @@ const STR = {
   vsToday:  { tr: '(bugüne göre)', en: '(vs today)' },
   today0:   { tr: 'bugünkü durum', en: 'today’s level' },
   deltaTpl: { tr: '+{d} puan (bugün: {b})', en: '+{d} pts (today: {b})' },
-  mkToday:  { tr: 'Bugün: %21,80', en: 'Today: 21.80%' },
+  mkToday:  { tr: 'Bugün: %21,58', en: 'Today: 21.58%' },
   mkTarget: { tr: 'Hedef: %35', en: 'Target: 35%' },
   c2Title:  { tr: 'Hane bileşimi ve dönüşüm kaydırıcısı — konutların tüm enerjisiyle',
               en: 'Household mix and conversion slider — with homes’ total energy' },
-  c2Sub:    { tr: 'Bu görünüm, 2024 denge tablosundaki konutların <b>tüm</b> enerji tüketimini kapsar: haneler bugün de ' +
-                  'aydınlatma, beyaz eşya ve cihazlar için elektrik kullanır (≈75 TWh) — bu yüzden elektrifikasyon oranı ' +
-                  '%22’den başlar. Kaydırıcı, ısı pompasına geçen hanelerin adet payını belirler ve sıfırdan başlar. ' +
+  c2Sub:    { tr: 'Bu görünüm, 2025 denge tablosundaki konutların <b>tüm</b> enerji tüketimini kapsar: haneler bugün de ' +
+                  'aydınlatma, beyaz eşya ve cihazlar için elektrik kullanır (≈76 TWh) — bu yüzden elektrifikasyon oranı ' +
+                  '%21’den başlar. Kaydırıcı, ısı pompasına geçen hanelerin adet payını belirler ve sıfırdan başlar. ' +
                   'Üstteki Türkiye kutusu bu kaydırıcıyı izler.',
-              en: 'This view covers households’ <b>total</b> energy use in the 2024 balance: homes already use ' +
-                  'electricity for lighting and appliances (≈75 TWh) — so the electrification rate starts at 22%. The ' +
+              en: 'This view covers households’ <b>total</b> energy use in the 2025 balance: homes already use ' +
+                  'electricity for lighting and appliances (≈76 TWh) — so the electrification rate starts at 21%. The ' +
                   'slider sets the heat-pump homes’ share by count and starts from zero. The Türkiye panel at the top ' +
                   'follows this slider.' },
   rowEnergy2:{ tr: 'Konutların yıllık toplam enerji tüketimi (bugüne göre)', en: 'Households’ total annual energy (relative to today)' },
   s2ShareL: { tr: 'Konutların elektrifikasyon oranı (enerji bazında):', en: 'Households’ electrification rate (energy basis):' },
   footMethod:{ tr: '<b>Yöntem:</b> Hane sayısı 25.329.833 (TÜİK); ortalama hane yılda 950 m³ doğal gaz eşdeğeri tüketir ' +
-                   '(9.155 kcal/m³ ile ≈10,1 MWh). Toplam ≈256 TWh (22,0 milyon TEP), ETKB 2024 dengesindeki konut ' +
-                   'yakıt toplamıyla (22,7 milyon TEP) uyumludur — yani ortalama, gazla ısınmayan hanelerin kömür/odun ' +
+                   '(9.155 kcal/m³ ile ≈10,1 MWh). Toplam ≈256 TWh (22,0 milyon TEP), ETKB 2025 dengesindeki konut ' +
+                   'yakıt toplamının (24,1 milyon TEP) biraz altındadır — yani ortalama, gazla ısınmayan hanelerin kömür/odun ' +
                    'kullanımını da gaz eşdeğeri olarak temsil eder. Isı pompasına geçen hane aynı ısınmayı %60 daha az ' +
                    'enerjiyle sağlar (≈4,0 MWh elektrik); dönüşüm stoktan orantılı yapılır.',
                en: '<b>Method:</b> 25,329,833 households (TurkStat); the average home uses the equivalent of 950 m³ of ' +
-                   'natural gas a year (≈10.1 MWh at 9,155 kcal/m³). The total, ≈256 TWh (22.0 Mtoe), is consistent ' +
-                   'with total residential fuel use in the 2024 ETKB balance (22.7 Mtoe) — the average thus also ' +
+                   'natural gas a year (≈10.1 MWh at 9,155 kcal/m³). The total, ≈256 TWh (22.0 Mtoe), sits just below ' +
+                   'total residential fuel use in the 2025 ETKB balance (24.1 Mtoe) — the average thus also ' +
                    'represents coal/wood heating in gas-equivalent terms. A converted home delivers the same warmth ' +
                    'with 60% less energy (≈4.0 MWh of electricity); conversion is proportional across the stock.' },
-  footTr:   { tr: '<b>Türkiye etkisi:</b> En üstteki oran, ETKB 2024 dengesinde enerji dışı tüketim hariç nihai tüketim ' +
-                  '(elektrik 26.340,5 / toplam 120.829,9 bin TEP, pay %21,80) üzerine yalnızca bu sayfadaki hane ' +
+  footTr:   { tr: '<b>Türkiye etkisi:</b> En üstteki oran, ETKB 2025 dengesinde enerji dışı tüketim hariç nihai tüketim ' +
+                  '(elektrik 27.271,5 / toplam 126.380,9 bin TEP, pay %21,58) üzerine yalnızca bu sayfadaki hane ' +
                   'dönüşümünün eklediği elektrik ve azalttığı gaz işlenerek hesaplanır; diğer tüm sektörler sabit kabul ' +
                   'edilir. 1 bin TEP = 11,63 GWh.',
               en: '<b>National impact:</b> The rate at the top applies only this page’s home-transition deltas — added ' +
-                  'electricity and displaced gas — to 2024 final consumption excluding non-energy use (electricity ' +
-                  '26,340.5 / total 120,829.9 ktoe, share 21.80%); all other sectors are held constant. 1 ktoe = 11.63 GWh.' },
+                  'electricity and displaced gas — to 2025 final consumption excluding non-energy use (electricity ' +
+                  '27,271.5 / total 126,380.9 ktoe, share 21.58%); all other sectors are held constant. 1 ktoe = 11.63 GWh.' },
   footRead: { tr: '<b>Okuma:</b> Hanelerin yarısı ısı pompasına geçse bile ısınma enerjisinde elektriğin payı yalnızca ' +
                   '~%29 olur — ısı pompası o kadar az enerji kullanır ki, enerji payı hane payının hep altında kalır. ' +
                   'Tam dönüşümde hanelerin ısınma enerjisi ~256 TWh yakıttan ~102 TWh elektriğe iner; Türkiye’nin genel ' +
-                  'oranı tek başına bu dönüşümle %21,80’den ~%32,7’ye çıkar (+10,9 puan) — tek teknolojideki en büyük ' +
+                  'oranı tek başına bu dönüşümle %21,58’den ~%31,9’a çıkar (+10,3 puan) — tek teknolojideki en büyük ' +
                   'ulusal kaldıraç.',
               en: '<b>How to read it:</b> Even with half the homes converted, electricity’s share of heating energy is ' +
                   'only ~29% — a heat pump uses so little energy that the energy share always trails the household ' +
                   'share. Fully converted, household heating falls from ~256 TWh of fuel to ~102 TWh of electricity, ' +
-                  'and this transition alone lifts Türkiye’s national rate from 21.80% to ~32.7% (+10.9 pts) — the ' +
+                  'and this transition alone lifts Türkiye’s national rate from 21.58% to ~31.9% (+10.3 pts) — the ' +
                   'largest single-technology lever in the country.' },
   footCopy:       ELX.FOOTER,
   footCredit:     ELX.CREDIT,
