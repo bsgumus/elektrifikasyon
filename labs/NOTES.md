@@ -65,7 +65,8 @@ property that upstream defines. When `docs/config.js` gains a field, add it to `
 The overlay is also edited on the Labs side (Ember's design team restyled `style.css` and added Umami
 event tracking to `config.js` in the Labs repo). Before publishing, pull the Labs clone and copy any
 newer `docs/config.js` / `docs/assets/style.css` from it back into `labs/` here; otherwise the publish
-would overwrite their changes.
+would overwrite their changes. Since 11 Dec 2026 the script enforces this: it stops when the Labs copy of either
+file differs from `labs/` here, unless `--overlay-from-upstream` is passed.
 
 ## 4. Open items (TBD)
 

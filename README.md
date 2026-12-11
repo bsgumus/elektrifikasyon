@@ -15,10 +15,11 @@ API: <https://elektrifikasyon.bahadirsgumus.workers.dev> (Cloudflare Worker, `/a
 | **Electrification Rate Fallacy** | `docs/ornek-hesaplama.html` | Four curves (3.7×, 2.5×, 2.0×, 1.8×) plus a 10-car fleet and a 10-home worked example showing why the *energy* share of electricity always trails the *count* share of converted units. |
 | **Car Electrification** (The Car Transition) | `docs/otomobil.html` | One slider: what share of the 17.7 million-car fleet is electric. Shows fleet energy by fuel, the fleet's own electricity share, and the resulting national rate. |
 | **Home Electrification** (The Home Heating Transition) | `docs/hane.html` | One slider: what share of 25.3 million homes heat with a heat pump. Shows heating energy, the residential sector share and the national rate. |
+| **Methodology** (Methodology and data) | `docs/methodology.html` | Static, bilingual write-up of every source, factor, calculation step and assumption, the data sources with their terms of use, and the AI-use disclosure. Linked from the navigation of every page. |
 
 Architecture:
 
-- **Static front end** on GitHub Pages: four HTML pages, one shared stylesheet (`docs/assets/style.css`) and one shared configuration script (`config.js`). The pages contain **no model coefficients used in calculation** — only labels, layout and chart code that visualises API responses (the one in-page number is the display unit conversion `1 ktoe = 11.63 GWh` in `index.html`). The methodology footnotes do quote the headline numbers as plain text (household count, 950 m³, 9,155 kcal/m³, fleet sizes, 3.7×/2.5×/2×/1.8×, 26,340.5 / 120,829.9, …) and must be kept in step with `worker/src/model-data.js` by hand.
+- **Static front end** on GitHub Pages: four interactive HTML pages and a static methodology page, one shared stylesheet (`docs/assets/style.css`) and one shared configuration script (`config.js`). The pages contain **no model coefficients used in calculation** — only labels, layout and chart code that visualises API responses (the one in-page number is the display unit conversion `1 ktoe = 11.63 GWh` in `index.html`). The methodology footnotes do quote the headline numbers as plain text (household count, 950 m³, 9,155 kcal/m³, fleet sizes, 3.7×/2.5×/2×/1.8×, 26,340.5 / 120,829.9, …) and must be kept in step with `worker/src/model-data.js` by hand.
 - **API** on a Cloudflare Worker (source in `worker/src/`, bundled to `worker/dist/worker.js`): every calculation runs server-side. The worker never serves static files; any request outside `/api/` is `301`-redirected to the site.
 - Each page builds its API base as `location.hostname === 'localhost' ? '' : ELX.API_URL`, so on `localhost` it talks to the local Python mirror (see *How to run locally*) and everywhere else to the Worker.
 - Language is a `?lang=tr|en` query parameter on `GET` endpoints; all labels in API responses come back in the requested language.
@@ -87,7 +88,7 @@ Sub-sector factors: iron & steel 2.0, cement 1.5, food 2.5, chemicals 2.0, texti
 
 | Item | Value |
 |---|---:|
-| Households (TurkStat) | 25,329,833 |
+| Households (TurkStat, “İstatistiklerle Aile, 2021”) | 25,329,833 |
 | Average annual heating fuel per home, natural-gas equivalent | 950 m³ |
 | Calorific value (balance table) | 9,155 kcal/m³ → ≈ 0.870 toe ≈ 10.1 MWh per home |
 | Heat pump electricity for the same warmth | 40 % of the fuel energy (≈ 4.0 MWh per home; i.e. 2.5×) |
@@ -98,7 +99,7 @@ Fully converted, household heating falls from ≈ 256 TWh of fuel to ≈ 102 TWh
 
 ### Car fleet assumptions (`otomobil.html`)
 
-Fleet compiled from TurkStat/EPDK statistics; 17,697,089 cars in total.
+Car counts are TurkStat's registered cars by fuel type at the end of April 2026 (“Motorlu Kara Taşıtları, Nisan 2026”); 17,697,089 cars in total. “Other” is TurkStat's unknown-fuel group. Annual km, consumption and heating values are the author's assumptions.
 
 | Fuel | Cars | Annual km | l/100 km | MJ/l |
 |---|---:|---:|---:|---:|
@@ -122,6 +123,7 @@ Combustion cars convert to electric proportionally across all fuel types; a conv
 │   ├── ornek-hesaplama.html Electrification Rate Fallacy
 │   ├── otomobil.html        Car Electrification
 │   ├── hane.html            Home Electrification
+│   ├── methodology.html     Methodology and data (static; no API calls)
 │   ├── config.js            Branding, footer, credit/disclaimer and API_URL (window.ELX)
 │   ├── assets/style.css     Shared design tokens and page skeleton
 │   ├── CNAME                www.elektrifikasyon.org
@@ -135,6 +137,7 @@ Combustion cars convert to electric proportionally across all fuel types; a conv
 ├── tools/
 │   ├── dev_api_server.py    Local server: serves docs/ + line-by-line Python mirror of the Worker API (port 8816)
 │   ├── bundle_worker.py     Builds worker/dist/worker.js from worker/src (--check verifies it is current)
+│   ├── check_methodology.py Verifies that the figures in docs/methodology.html match the model (TR and EN)
 │   └── publish_labs.sh      Mirrors docs/ + the labs/ overlay into the Labs repo clone, commits and pushes
 ├── labs/                    Ember Labs branding overlay (NOT published here; applied by tools/publish_labs.sh)
 │   ├── config.js            Labs branding, footer, credit, disclaimer; same API_URL (shared Worker)
@@ -157,7 +160,7 @@ tools/publish_labs.sh              # mirror docs/ (minus CNAME) + overlay → La
 tools/publish_labs.sh --dry-run    # show what would change
 ```
 
-The script refuses to publish if the overlay has drifted from upstream (custom-property sets differ, placeholder left in `config.js`, `config.js` does not parse). Details and the remaining open items (Ember logo asset, footer/disclaimer wording, `BRAND.url`, page `<title>` tags, self-hosted fonts) are in `labs/NOTES.md`.
+The overlay is also edited on the Labs side (design, tracking): if `docs/config.js` or `docs/assets/style.css` in the Labs repo differ from `labs/` here, the script stops so those edits are not overwritten — copy the newer file into `labs/` first, or pass `--overlay-from-upstream` when the change was made here on purpose. The script also refuses to publish if the overlay has drifted from upstream (custom-property sets differ, placeholder left in `config.js`, `config.js` does not parse). Details and the remaining open items (Ember logo asset, footer/disclaimer wording, `BRAND.url`, page `<title>` tags, self-hosted fonts) are in `labs/NOTES.md`.
 
 ---
 
@@ -185,7 +188,7 @@ All coefficients live in **`worker/src/model-data.js`** — the single source of
    - Cloudflare dashboard → Workers → the worker → *Edit code* → paste the entire contents of `worker/dist/worker.js` → *Deploy* (no Node/wrangler needed; this is the method documented in the bundle header).
 4. Mirror the same change in `tools/dev_api_server.py` (hand-maintained Python copy; it must stay line-for-line equivalent to `worker/src`).
 5. Test locally (`python3 tools/dev_api_server.py`, open `http://localhost:8816/`) and compare a few API responses against the deployed Worker — e.g. `POST /api/hesap` with `{"shares":{"ulastirma":1}}` and `POST /api/hane` with `{"sigma":1}`.
-6. If a number quoted in a page footnote changed, update the footnote text too (see below). Commit `worker/src/`, `worker/dist/worker.js` and the Python mirror together; GitHub Pages redeploys the static site on push.
+6. If a number quoted in a page footnote changed, update the footnote text too (see below). Update `docs/methodology.html` as well: it is static and repeats the base-year tables, the assumptions and worked examples in both languages. `python3 tools/check_methodology.py` lists every figure that no longer matches the model, and `tools/publish_labs.sh` refuses to publish until it passes. Commit `worker/src/`, `worker/dist/worker.js` and the Python mirror together; GitHub Pages redeploys the static site on push.
 
 Changes to wording go in the `STR` object inside each HTML page (TR and EN strings side by side); footnotes `footModel`, `footData`, `footAssump`, `footMethod`, `footRead`, `footTr` carry the methodology text shown to readers and should be kept in step with the worker.
 
@@ -215,10 +218,38 @@ The Ember Labs site (`https://ember-labs-org.github.io/turkiye-electrification-s
 
 ---
 
+## Data sources and terms of use
+
+The same table, with the calculation steps, is on the site's [methodology page](docs/methodology.html).
+
+| Publication | What is used | Where it was downloaded | Terms of use |
+|---|---|---|---|
+| Ministry of Energy and Natural Resources (ETKB), “2025 Yılı Ulusal Enerji Denge Tablosu” (2025 National Energy Balance Table), published 13 Nov 2026 | Sheet “BİN TEP 2025”: electricity and total final consumption by sector and sub-sector, non-energy use, total final consumption; the 9,155 kcal/m³ natural gas value | <https://enerji.gov.tr/eigm-raporlari> → “Ulusal Enerji Denge Tabloları” → `2025.xlsx` | The Ministry's site has no terms-of-use or licence page; the footer carries a general copyright notice (all rights reserved) and no statement on reuse. No open licence is stated. Used with the source cited. |
+| TurkStat, “Motorlu Kara Taşıtları, Nisan 2026” (Road Motor Vehicles, April 2026), bulletin no. 58042, 18 May 2026 | Attached table “Trafiğe kayıtlı otomobillerin yakıt cinsine göre dağılımı”: registered cars by fuel type at the end of April 2026 | <https://veriportali.tuik.gov.tr/tr/press/58042> | TurkStat's legal notice (<https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari>) allows reuse without permission provided the source is cited; copyright stays with TurkStat. |
+| TurkStat, “İstatistiklerle Aile, 2021” (Statistics on Family, 2021), bulletin no. 45632, 12 May 2022 | Attached household tables: 25,329,833 households (reference year 2021) | <https://veriportali.tuik.gov.tr/tr/press/45632> | As above. |
+
+EPDK: no EPDK table is used for the car counts (an earlier footnote named EPDK alongside TurkStat; every count matches the TurkStat table). EPDK's site has no terms-of-use page; its annual market reports state that all rights are reserved and that content may not be used without citing the source.
+
+Efficiency factors, annual mileage, fuel consumption, heating values, the 950 m³ household average and the 40/60 split of transport fuel are the author's assumptions, not official statistics.
+
+---
+
+## Disclosure of AI use
+
+This statement also appears on the site's [methodology page](docs/methodology.html), section 10.
+
+The pages, the charts and the calculation service were coded with an AI assistant (Claude, by Anthropic), working to the author's instructions. AI was also used to read the figures out of the energy balance spreadsheet, to run the consistency checks, and to draft the on-page text, the methodology and the English translation.
+
+The definition of the electrification rate, the choice of data sources, the car and household data, and every efficiency and consumption assumption were set by the author, who also reviewed the text and checked the published figures.
+
+As per Ember's AI use policy, responsibility for the quality and accuracy of the output lies with the author.
+
+---
+
 ## Credits and licence
 
 Made by **Bahadır Gümüş** — <https://www.elektrifikasyon.org>.
-Data: ETKB 2025 National Energy Balance (published 13 Nov 2026); fleet and household statistics from TurkStat / EPDK.
+Data: ETKB 2025 National Energy Balance (published 13 Nov 2026); car counts and household count from TurkStat (see *Data sources and terms of use*).
 Licence: **TBD** — the only undecided item in this repository. It should be settled before the Labs handover (code and data/text may carry different licences, e.g. a permissive code licence plus CC BY 4.0 for data and text); the Turkish summary below says the same.
 
 Open items marked `TBD` outside this file: in `labs/config.js` the `BRAND.url` and the footer/disclaimer wording to be confirmed with Ember comms; see `labs/NOTES.md` §4.

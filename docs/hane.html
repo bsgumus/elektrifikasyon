@@ -70,6 +70,7 @@
     <a href="ornek-hesaplama.html" data-i18n="navOrnek"></a>
     <a href="otomobil.html" data-i18n="navOto"></a>
     <a href="hane.html" class="active" data-i18n="navHane"></a>
+    <a href="methodology.html" data-i18n="navYontem"></a>
     <div class="lang">
       <button id="langTr" type="button">TR</button>
       <button id="langEn" type="button">EN</button>
@@ -179,6 +180,7 @@ const STR = {
   navOrnek: { tr: 'Elektrifikasyon Oranı Yanılgısı', en: 'Electrification Rate Fallacy' },
   navOto:   { tr: 'Otomobillerin Elektrifikasyonu', en: 'Car Electrification' },
   navHane:  { tr: 'Hanelerin Elektrifikasyonu', en: 'Home Electrification' },
+  navYontem:{ tr: 'Yöntem ve Veri', en: 'Methodology' },
   title:    { tr: 'Hane Dönüşümü', en: 'The Home Heating Transition' },
   h1:       { tr: 'Hane Dönüşümü', en: 'The Home Heating Transition' },
   sub:      { tr: 'Türkiye’de 25.329.833 hane var ve ortalama bir hane yılda 950 m³ doğal gaz (eşdeğeri) tüketiyor. ' +
@@ -228,12 +230,12 @@ const STR = {
                   'follows this slider.' },
   rowEnergy2:{ tr: 'Konutların yıllık toplam enerji tüketimi (bugüne göre)', en: 'Households’ total annual energy (relative to today)' },
   s2ShareL: { tr: 'Konutların elektrifikasyon oranı (enerji bazında):', en: 'Households’ electrification rate (energy basis):' },
-  footMethod:{ tr: '<b>Yöntem:</b> Hane sayısı 25.329.833 (TÜİK); ortalama hane yılda 950 m³ doğal gaz eşdeğeri tüketir ' +
+  footMethod:{ tr: '<b>Yöntem:</b> Hane sayısı 25.329.833 (TÜİK, 2021); ortalama hane yılda 950 m³ doğal gaz eşdeğeri tüketir ' +
                    '(9.155 kcal/m³ ile ≈10,1 MWh). Toplam ≈256 TWh (22,0 milyon TEP), ETKB 2025 dengesindeki konut ' +
                    'yakıt toplamının (24,1 milyon TEP) biraz altındadır — yani ortalama, gazla ısınmayan hanelerin kömür/odun ' +
                    'kullanımını da gaz eşdeğeri olarak temsil eder. Isı pompasına geçen hane aynı ısınmayı %60 daha az ' +
                    'enerjiyle sağlar (≈4,0 MWh elektrik); dönüşüm stoktan orantılı yapılır.',
-               en: '<b>Method:</b> 25,329,833 households (TurkStat); the average home uses the equivalent of 950 m³ of ' +
+               en: '<b>Method:</b> 25,329,833 households (TurkStat, 2021); the average home uses the equivalent of 950 m³ of ' +
                    'natural gas a year (≈10.1 MWh at 9,155 kcal/m³). The total, ≈256 TWh (22.0 Mtoe), sits just below ' +
                    'total residential fuel use in the 2025 ETKB balance (24.1 Mtoe) — the average thus also ' +
                    'represents coal/wood heating in gas-equivalent terms. A converted home delivers the same warmth ' +

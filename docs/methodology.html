@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yöntem ve Veri</title>
+<meta name="description" content="Sources, factors, calculation steps and assumptions behind the Türkiye electrification simulator.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* Yöntem sayfası: yalnız paylaşımlı belirteçler kullanılır (Labs teması da aynı adları tanımlar). */
+  .mhead { margin-bottom: 14px; }
+  .mhead .sub { color: var(--text-secondary); font-size: 13px; margin-top: 4px; max-width: 760px; line-height: 1.55; }
+  .mhead .stamp { color: var(--text-muted); font-size: 12px; margin-top: 6px; }
+  [data-lang] { display: none; }
+  html[lang="tr"] [data-lang="tr"], html[lang="en"] [data-lang="en"] { display: block; }
+  .doc { font-size: 14px; line-height: 1.65; }
+  .doc h2 { font-size: 17px; font-weight: 650; margin: 0 0 10px; }
+  .doc h3 { font-size: 14px; font-weight: 650; margin: 18px 0 6px; }
+  .doc p, .doc ul, .doc ol { margin: 0 0 12px; max-width: 820px; }
+  .doc ul, .doc ol { padding-left: 20px; }
+  .doc li { margin-bottom: 6px; }
+  .doc a { color: var(--elec); text-underline-offset: 2px; }
+  .doc .note { color: var(--text-secondary); font-size: 13px; }
+  .doc code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; padding-left: 0 !important; list-style: none; }
+  .toc li { margin: 0; }
+  .formula {
+    background: var(--page); border-left: 3px solid var(--elec); padding: 10px 14px;
+    margin: 0 0 12px; max-width: 820px; overflow-x: auto; font-variant-numeric: tabular-nums;
+  }
+  .formula i { font-style: italic; }
+  .tw { overflow-x: auto; margin: 0 0 12px; }
+  .doc table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .doc th, .doc td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .doc th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+  .doc td.n, .doc th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .doc tr.tot td { font-weight: 650; border-top: 1px solid var(--baseline); }
+  .doc table.src td { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="sitenav">
+    <span class="brand" id="elxBrand"></span>
+    <a href="index.html" data-i18n="navSim"></a>
+    <a href="ornek-hesaplama.html" data-i18n="navOrnek"></a>
+    <a href="otomobil.html" data-i18n="navOto"></a>
+    <a href="hane.html" data-i18n="navHane"></a>
+    <a href="methodology.html" class="active" data-i18n="navYontem"></a>
+    <div class="lang">
+      <button id="langTr" type="button">TR</button>
+      <button id="langEn" type="button">EN</button>
+    </div>
+  </nav>
+
+<!-- ═══════════════════════════ ENGLISH ═══════════════════════════ -->
+<div data-lang="en" class="doc">
+  <div class="mhead">
+    <h1>Methodology and data</h1>
+    <div class="sub">Every source, factor, calculation step and assumption behind the four pages of this tool. The calculations run in a small web service kept by the author, not in the pages themselves, so this note is the full description of what that service does.</div>
+    <div class="stamp">Base year 2025 · last updated 11 December 2026</div>
+  </div>
+
+  <div class="card">
+    <ul class="toc">
+      <li><a href="#en-def">1 What is measured</a></li>
+      <li><a href="#en-base">2 Base-year data</a></li>
+      <li><a href="#en-sim">3 Simulator</a></li>
+      <li><a href="#en-fallacy">4 Rate fallacy</a></li>
+      <li><a href="#en-cars">5 Cars</a></li>
+      <li><a href="#en-homes">6 Homes</a></li>
+      <li><a href="#en-limits">7 Assumptions and limits</a></li>
+      <li><a href="#en-sources">8 Sources and terms of use</a></li>
+      <li><a href="#en-run">9 Where the calculations run</a></li>
+      <li><a href="#en-ai">10 Disclosure of AI use</a></li>
+    </ul>
+  </div>
+
+  <div class="card" id="en-def">
+    <h2>1 What is measured</h2>
+    <p>The <b>electrification rate</b> is the share of electricity in final energy consumption:</p>
+    <div class="formula">electrification rate = electricity consumed by the five end-use sectors ÷ total final energy consumed by the five end-use sectors</div>
+    <p>The five sectors are industry, transport, residential, commerce and services, and agriculture and livestock, as they appear in the national energy balance. Two lines of the balance are left out of the denominator:</p>
+    <ul>
+      <li><b>Non-energy use</b> (petrochemical feedstock, bitumen and similar). These fuels are used as materials, not burned for energy, so they cannot be electrified.</li>
+      <li><b>The statistical difference</b>, which is a balancing item and not consumption by anyone.</li>
+    </ul>
+    <p>With this definition the 2025 rate is <b>27,271.5 ÷ 126,380.9 ktoe = 21.58%</b>. The National Energy Plan's 2020 figure (21.8%) is on the same basis, so the two are comparable. If non-energy use and the statistical difference were kept in the denominator, the 2025 figure would be 20.41%.</p>
+    <p class="note">Units: thousand tonnes of oil equivalent (ktoe) on a net calorific value basis, as published. Where the pages show TWh, the conversion is 1 ktoe = 11.63 GWh. Everything is final energy: what reaches the consumer. Power plant losses, grid losses and emissions are outside the tool.</p>
+  </div>
+
+  <div class="card" id="en-base">
+    <h2>2 Base-year data (2025)</h2>
+    <p>All starting values come from one table: the Ministry of Energy and Natural Resources' 2025 National Energy Balance Table, sheet “BİN TEP 2025”, columns “Elektrik” (electricity) and “TOPLAM” (total). No value is estimated or adjusted.</p>
+    <div class="tw"><table>
+      <tr><th>Sector</th><th class="n">Electricity (ktoe)</th><th class="n">Total (ktoe)</th><th class="n">Electrification rate</th><th class="n">Efficiency factor</th></tr>
+      <tr><td>Industry</td><td class="n">11,653.6</td><td class="n">39,482.0</td><td class="n">29.52%</td><td class="n">2×</td></tr>
+      <tr><td>Transport</td><td class="n">301.3</td><td class="n">36,584.7</td><td class="n">0.82%</td><td class="n">2.27×</td></tr>
+      <tr><td>Residential</td><td class="n">6,558.0</td><td class="n">30,685.9</td><td class="n">21.37%</td><td class="n">2.5×</td></tr>
+      <tr><td>Commerce &amp; Services</td><td class="n">7,452.1</td><td class="n">13,985.1</td><td class="n">53.29%</td><td class="n">2.5×</td></tr>
+      <tr><td>Agriculture &amp; Livestock</td><td class="n">1,306.4</td><td class="n">5,643.2</td><td class="n">23.15%</td><td class="n">2.5×</td></tr>
+      <tr class="tot"><td>Five sectors</td><td class="n">27,271.5</td><td class="n">126,380.9</td><td class="n">21.58%</td><td class="n"></td></tr>
+    </table></div>
+    <p>How these add up to the balance table's own total:</p>
+    <div class="formula">five sectors 126,380.9 + non-energy use 6,801.4 + statistical difference 425.8 = total final energy consumption 133,608.1 ktoe</div>
+    <p class="note">The 2025 table leaves the total of the statistical-difference row blank; 425.8 is the table's “total final consumption” minus its “sectors total”.</p>
+    <h3>Sub-sectors shown in the simulator</h3>
+    <p>Eleven sub-sectors can be opened under their parent sector. They are the rows of the same balance table, with their NACE codes in brackets. They do not add up to the parent: the rest of industry and transport is not shown separately.</p>
+    <div class="tw"><table>
+      <tr><th>Sub-sector</th><th>Parent</th><th class="n">Electricity (ktoe)</th><th class="n">Total (ktoe)</th><th class="n">Rate</th><th class="n">Factor</th></tr>
+      <tr><td>Iron &amp; Steel Manufacturing (24)</td><td>Industry</td><td class="n">2,637.9</td><td class="n">8,518.7</td><td class="n">31.0%</td><td class="n">2×</td></tr>
+      <tr><td>Cement Products Manufacturing (23)</td><td>Industry</td><td class="n">989.5</td><td class="n">8,713.1</td><td class="n">11.4%</td><td class="n">1.5×</td></tr>
+      <tr><td>Food Products Manufacturing (10)</td><td>Industry</td><td class="n">823.1</td><td class="n">2,848.6</td><td class="n">28.9%</td><td class="n">2.5×</td></tr>
+      <tr><td>Chemical Products Manufacturing (20)</td><td>Industry</td><td class="n">672.1</td><td class="n">3,058.5</td><td class="n">22.0%</td><td class="n">2×</td></tr>
+      <tr><td>Textile Products Manufacturing (13)</td><td>Industry</td><td class="n">1,254.8</td><td class="n">2,768.8</td><td class="n">45.3%</td><td class="n">2.5×</td></tr>
+      <tr><td>Ceramic Products Manufacturing (23)</td><td>Industry</td><td class="n">248.2</td><td class="n">1,242.6</td><td class="n">20.0%</td><td class="n">2×</td></tr>
+      <tr><td>Non-Ferrous Metal Products Manufacturing (24)</td><td>Industry</td><td class="n">440.6</td><td class="n">849.6</td><td class="n">51.9%</td><td class="n">2×</td></tr>
+      <tr><td>Glass Products Manufacturing (23)</td><td>Industry</td><td class="n">228.0</td><td class="n">1,009.9</td><td class="n">22.6%</td><td class="n">2×</td></tr>
+      <tr><td>Rubber &amp; Plastic Products Manufacturing (22)</td><td>Industry</td><td class="n">752.0</td><td class="n">1,152.6</td><td class="n">65.2%</td><td class="n">2.5×</td></tr>
+      <tr><td>Railways</td><td>Transport</td><td class="n">145.3</td><td class="n">267.2</td><td class="n">54.4%</td><td class="n">2.5×</td></tr>
+      <tr><td>Sugar Production (10.81)</td><td>Industry</td><td class="n">78.9</td><td class="n">183.2</td><td class="n">43.1%</td><td class="n">2.5×</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card" id="en-sim">
+    <h2>3 Simulator</h2>
+    <p>Each sector has a bar. Dragging it sets the electrification rate you want that sector to reach. The tool then works out how much of the sector's fuel must be replaced by electricity to get there, and what that does to the sector's total and to the national rate.</p>
+    <h3>Step 1: substitution</h3>
+    <p>For a sector with electricity <i>E₀</i>, other energy <i>F₀</i> (total minus electricity) and efficiency factor <i>r</i>, replacing a share <i>x</i> of the other energy gives:</p>
+    <div class="formula">
+      electricity <i>E</i> = <i>E₀</i> + <i>x</i> · <i>F₀</i> ÷ <i>r</i><br>
+      other energy <i>F</i> = (1 − <i>x</i>) · <i>F₀</i><br>
+      sector total <i>T</i> = <i>E</i> + <i>F</i> = <i>T₀</i> − <i>x</i> · <i>F₀</i> · (1 − 1 ÷ <i>r</i>)
+    </div>
+    <p>The efficiency factor says how many units of fuel one unit of electricity replaces while delivering the same service. With a factor of 2.5, a heat pump delivers the heat of 2.5 kWh of fuel from 1 kWh of electricity. This is why the sector's total falls as its rate rises.</p>
+    <h3>Step 2: from the bar position to the share converted</h3>
+    <p>The bar sets the target rate <i>s</i> = <i>E</i> ÷ <i>T</i>. Solving the equations above for <i>x</i>:</p>
+    <div class="formula"><i>x</i> = (<i>s</i> · <i>T₀</i> − <i>E₀</i>) ÷ ((1 − <i>s</i>) · <i>F₀</i> ÷ <i>r</i> + <i>s</i> · <i>F₀</i>)</div>
+    <p>A bar cannot go below the sector's 2025 rate, and 100% means all of the sector's non-electric energy is replaced.</p>
+    <h3>Step 3: national rate</h3>
+    <div class="formula">national rate = sum of the five sectors' <i>E</i> ÷ sum of the five sectors' <i>T</i></div>
+    <p><b>Worked example.</b> Set transport to 50%. Transport starts with 301.3 ktoe of electricity and 36,283.4 ktoe of fuel, factor 2.27. The formula gives <i>x</i> = 68.9%: more than two-thirds of the fuel has to be converted for electricity to reach half of the sector's energy. Electricity becomes 11,310 ktoe, fuel 11,310 ktoe, and the sector total falls from 36,585 to 22,610 ktoe. With the other sectors unchanged, the national rate rises from 21.58% to 34.05%.</p>
+    <h3>Efficiency factors</h3>
+    <div class="tw"><table>
+      <tr><th>Technology or sector</th><th class="n">Factor</th><th>What it stands for</th></tr>
+      <tr><td>Electric car</td><td class="n">3.7×</td><td>Battery-electric car against a combustion car, same distance</td></tr>
+      <tr><td>Electric heavy vehicle</td><td class="n">1.8×</td><td>Electric lorry or bus against a diesel one, same distance</td></tr>
+      <tr><td>Transport sector bar</td><td class="n">2.27×</td><td>Blend of the two above, assuming cars burn 40% of transport fuel and heavy vehicles 60%: 1 ÷ (0.40 ÷ 3.7 + 0.60 ÷ 1.8)</td></tr>
+      <tr><td>Residential; commerce and services</td><td class="n">2.5×</td><td>Heat pump against a fuel boiler, same heat (the heat pump uses 40% of the energy)</td></tr>
+      <tr><td>Agriculture and livestock</td><td class="n">2.5×</td><td>Author's assumption for the sector</td></tr>
+      <tr><td>Industry sector bar</td><td class="n">2×</td><td>Industrial heat pump against fuel-fired heat</td></tr>
+      <tr><td>Cement</td><td class="n">1.5×</td><td rowspan="4">Author's assumption for each sub-sector</td></tr>
+      <tr><td>Iron and steel, chemicals, ceramics, non-ferrous metals, glass</td><td class="n">2×</td></tr>
+      <tr><td>Food, textiles, rubber and plastics, sugar</td><td class="n">2.5×</td></tr>
+      <tr><td>Railways</td><td class="n">2.5×</td></tr>
+    </table></div>
+    <p>These factors are <b>indicative, round values chosen by the author</b>. They are not measurements and they do not come from the balance table. The electric car factor sits inside the range of published comparisons (see section 8); the others are the author's working assumptions and should be read as such. Changing a factor changes how far a sector's total falls, not the starting rates.</p>
+    <h3>Sub-sector bars</h3>
+    <p>A sub-sector bar works the same way, with two rules that stop double counting:</p>
+    <ol>
+      <li>Whatever share <i>x</i> the parent bar has converted is first applied to the sub-sector in the same proportion, using the parent's factor.</li>
+      <li>The sub-sector bar then acts only on the fuel that remains, using the sub-sector's own factor. Its extra electricity and its saving are added to the national totals.</li>
+    </ol>
+    <h3>Reference marks on the national bar</h3>
+    <ul>
+      <li><b>24.9%</b>: the share of electricity in final energy consumption that the Türkiye National Energy Plan gives for 2035.</li>
+      <li><b>35%</b>: Türkiye's 2035 target under the Global Electrification Pledge.</li>
+    </ul>
+    <p class="note">Rounding: the service returns sector energy rounded to the nearest 10 ktoe and rates to two decimals of a percentage point, so sums of displayed figures can differ from displayed totals in the last digit.</p>
+  </div>
+
+  <div class="card" id="en-fallacy">
+    <h2>4 Electrification rate fallacy</h2>
+    <p>This page shows why converting a share of cars or boilers does not raise the electrification rate by the same share.</p>
+    <h3>The curves</h3>
+    <p>Take a system that does one thing only (driving, or heating) and starts with no electricity. Let <i>p</i> be the share of the service that has been converted. Per unit of service, the converted part needs 1 ÷ <i>r</i> units of electricity and the rest still needs 1 unit of fuel:</p>
+    <div class="formula">electrification rate = (<i>p</i> ÷ <i>r</i>) ÷ (<i>p</i> ÷ <i>r</i> + 1 − <i>p</i>) = <i>p</i> ÷ (<i>p</i> + <i>r</i> · (1 − <i>p</i>))</div>
+    <p>Four curves are drawn, for <i>r</i> = 3.7 (electric car), 2.5 (heat pump in homes), 2 (industrial heat pump) and 1.8 (electric heavy vehicles). At 35% conversion the rate is 12.7%, 17.7%, 21.2% and 23.0%. Reaching a 35% rate takes 66.6%, 57.4%, 51.9% and 49.2% conversion.</p>
+    <h3>Ten cars</h3>
+    <p>Ten identical cars drive the same distance. When <i>k</i> of them are electric (factor 3.7):</p>
+    <div class="formula">rate = (<i>k</i> ÷ 3.7) ÷ (<i>k</i> ÷ 3.7 + 10 − <i>k</i>) &nbsp;→&nbsp; 5 of 10 cars electric gives 21.3%</div>
+    <h3>Ten homes</h3>
+    <p>Ten identical homes each burn 1 unit of fuel and already use 0.272 units of electricity. That ratio is Türkiye's 2025 residential balance: 76.3 TWh of electricity against 280.6 TWh of other energy, so the group starts at 21.4%. A home that switches to a heat pump replaces its 1 unit of fuel with 0.4 units of electricity:</p>
+    <div class="formula">rate = (2.72 + 0.4 · <i>k</i>) ÷ (2.72 + 0.4 · <i>k</i> + 10 − <i>k</i>) &nbsp;→&nbsp; 5 of 10 homes converted gives 48.5%</div>
+  </div>
+
+  <div class="card" id="en-cars">
+    <h2>5 Car electrification</h2>
+    <p>This page is a bottom-up model of the passenger car fleet. It does not use the transport row of the energy balance: the fleet's energy is built from the number of cars, how far they drive and how much they consume.</p>
+    <h3>Inputs</h3>
+    <div class="tw"><table>
+      <tr><th>Fuel</th><th class="n">Cars</th><th class="n">km per year</th><th class="n">Litres per 100 km</th><th class="n">MJ per litre</th><th class="n">kWh per 100 km</th><th class="n">Against an electric car</th><th class="n">TWh today</th></tr>
+      <tr><td>Petrol</td><td class="n">5,485,169</td><td class="n">13,075</td><td class="n">7.5</td><td class="n">34</td><td class="n">70.8</td><td class="n">3.9×</td><td class="n">50.8</td></tr>
+      <tr><td>Diesel</td><td class="n">5,707,030</td><td class="n">15,660</td><td class="n">5.5</td><td class="n">38</td><td class="n">58.1</td><td class="n">3.2×</td><td class="n">51.9</td></tr>
+      <tr><td>LPG</td><td class="n">5,245,753</td><td class="n">12,043</td><td class="n">9.0</td><td class="n">25</td><td class="n">62.5</td><td class="n">3.5×</td><td class="n">39.5</td></tr>
+      <tr><td>Hybrid</td><td class="n">800,402</td><td class="n">22,938</td><td class="n">4.5</td><td class="n">34</td><td class="n">42.5</td><td class="n">2.4×</td><td class="n">7.8</td></tr>
+      <tr><td>Other</td><td class="n">34,942</td><td class="n">13,859</td><td class="n">7.5</td><td class="n">34</td><td class="n">70.8</td><td class="n">3.9×</td><td class="n">0.3</td></tr>
+      <tr><td>Electric</td><td class="n">423,793</td><td class="n">17,582</td><td class="n">–</td><td class="n">–</td><td class="n">18.0</td><td class="n">–</td><td class="n">1.3</td></tr>
+      <tr class="tot"><td>Fleet</td><td class="n">17,697,089</td><td></td><td></td><td></td><td></td><td></td><td class="n">151.7</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Car counts</b> by fuel are TurkStat's registered cars at the end of April 2026 (see section 8). “Other” is TurkStat's “unknown fuel type” group; it is treated like a petrol car.</li>
+      <li><b>Annual distance, fuel consumption and heating values</b> are the author's assumptions for an average car of each fuel type. They are not official statistics.</li>
+      <li><b>Electric car consumption</b> is assumed to be 18 kWh per 100 km.</li>
+      <li>Hybrids are counted as combustion cars: all of their energy is fuel.</li>
+    </ul>
+    <h3>Calculation</h3>
+    <div class="formula">
+      fuel energy of a group = cars × km × (litres ÷ 100) × MJ per litre, converted at 3.6 MJ = 1 kWh<br>
+      electricity of electric cars = cars × km × 18 ÷ 100 kWh
+    </div>
+    <p>The slider sets <i>σ</i>, the share of the fleet that is electric <b>by number of cars</b>. It starts at today's 2.4% (423,793 of 17,697,089). The share of today's combustion cars that has been converted is:</p>
+    <div class="formula"><i>y</i> = (<i>σ</i> × 17,697,089 − 423,793) ÷ 17,273,296</div>
+    <p>Every fuel group loses the same share <i>y</i> of its cars. A converted car keeps the annual distance of the group it came from and uses 18 kWh per 100 km. The fleet is held at today's size.</p>
+    <div class="formula">
+      fleet's energy-based rate = electricity ÷ (electricity + remaining fuel)<br>
+      national rate = (27,271.5 + Δelectricity) ÷ (126,380.9 + Δelectricity + Δfuel), in ktoe, with Δfuel negative
+    </div>
+    <p>Only the change caused by the cars is applied to the national figures; every other sector stays at its 2025 value.</p>
+    <div class="tw"><table>
+      <tr><th class="n">Electric share of cars</th><th class="n">Electricity (TWh)</th><th class="n">Fuel (TWh)</th><th class="n">Fleet total (TWh)</th><th class="n">Fleet's energy-based rate</th><th class="n">National rate</th></tr>
+      <tr><td class="n">2.4% (today)</td><td class="n">1.3</td><td class="n">150.3</td><td class="n">151.7</td><td class="n">0.9%</td><td class="n">21.58%</td></tr>
+      <tr><td class="n">25%</td><td class="n">11.5</td><td class="n">115.5</td><td class="n">127.0</td><td class="n">9.0%</td><td class="n">22.65%</td></tr>
+      <tr><td class="n">50%</td><td class="n">22.7</td><td class="n">77.0</td><td class="n">99.7</td><td class="n">22.8%</td><td class="n">23.88%</td></tr>
+      <tr><td class="n">75%</td><td class="n">33.9</td><td class="n">38.5</td><td class="n">72.4</td><td class="n">46.8%</td><td class="n">25.15%</td></tr>
+      <tr><td class="n">100%</td><td class="n">45.1</td><td class="n">0.0</td><td class="n">45.1</td><td class="n">100%</td><td class="n">26.48%</td></tr>
+    </table></div>
+    <p class="note">The simulator's transport bar and this page answer different questions and use different inputs (a single 2.27× factor on the whole transport row there, a car-by-car count here), so their results are not meant to match.</p>
+  </div>
+
+  <div class="card" id="en-homes">
+    <h2>6 Home electrification</h2>
+    <p>This page converts the heating of Türkiye's households from fuel to heat pumps.</p>
+    <h3>Inputs</h3>
+    <div class="tw"><table>
+      <tr><th>Input</th><th class="n">Value</th><th>Origin</th></tr>
+      <tr><td>Households</td><td class="n">25,329,833</td><td>TurkStat, 2021 (see section 8)</td></tr>
+      <tr><td>Fuel used by an average home</td><td class="n">950 m³ of natural gas equivalent a year</td><td>Author's assumption. It stands for all heating fuels, coal and wood included, expressed as gas.</td></tr>
+      <tr><td>Energy content of natural gas</td><td class="n">9,155 kcal per m³</td><td>Conversion value stated in the energy balance table</td></tr>
+      <tr><td>Heat pump electricity for the same heat</td><td class="n">40% of the fuel energy (factor 2.5×)</td><td>Author's assumption</td></tr>
+    </table></div>
+    <h3>Calculation</h3>
+    <div class="formula">
+      fuel per home = 950 m³ × 9,155 kcal = 0.870 toe = 10.1 MWh a year<br>
+      all homes = 25,329,833 × 10.1 MWh = 256.2 TWh (22.0 Mtoe)<br>
+      a converted home = 10.1 MWh × 0.40 = 4.0 MWh of electricity
+    </div>
+    <p>The slider sets <i>σ</i>, the share of homes that have switched. It starts at zero: every home is treated as fuel-heated at the start, and electricity already used for heating stays inside today's residential electricity.</p>
+    <div class="formula">
+      heat pump electricity = <i>σ</i> × 256.2 × 0.40 TWh<br>
+      remaining fuel = (1 − <i>σ</i>) × 256.2 TWh<br>
+      residential sector: electricity = 76.3 + heat pump electricity; other energy = 280.6 − <i>σ</i> × 256.2 TWh<br>
+      national rate = (27,271.5 + Δelectricity) ÷ (126,380.9 + Δelectricity + Δfuel), in ktoe
+    </div>
+    <div class="tw"><table>
+      <tr><th class="n">Homes converted</th><th class="n">Heat pump electricity (TWh)</th><th class="n">Remaining fuel (TWh)</th><th class="n">Residential sector rate</th><th class="n">National rate</th></tr>
+      <tr><td class="n">0% (today)</td><td class="n">0.0</td><td class="n">256.2</td><td class="n">21.4%</td><td class="n">21.58%</td></tr>
+      <tr><td class="n">25%</td><td class="n">25.6</td><td class="n">192.2</td><td class="n">32.0%</td><td class="n">23.95%</td></tr>
+      <tr><td class="n">50%</td><td class="n">51.2</td><td class="n">128.1</td><td class="n">45.5%</td><td class="n">26.45%</td></tr>
+      <tr><td class="n">100%</td><td class="n">102.5</td><td class="n">0.0</td><td class="n">88.0%</td><td class="n">31.89%</td></tr>
+    </table></div>
+    <p class="note">The 950 m³ average puts household fuel at 22.0 Mtoe, below the 24.1 Mtoe of non-electric residential consumption in the 2025 balance. This is why the residential sector reaches 88%, not 100%, when every home is converted: 24.4 TWh of the balance's residential fuel is not covered by the average.</p>
+  </div>
+
+  <div class="card" id="en-limits">
+    <h2>7 Assumptions and limits</h2>
+    <ul>
+      <li><b>A snapshot, not a forecast.</b> Consumption, the car fleet and the number of households stay at their starting values. There is no growth in demand, population or vehicles, and no timeline.</li>
+      <li><b>Same service.</b> A converted car drives the same distance and a converted home gets the same heat. Behaviour does not change.</li>
+      <li><b>Fixed efficiency factors.</b> One factor per sector or sub-sector, whatever the share converted. In reality the easy uses are converted first and the factor varies with technology, climate and process temperature.</li>
+      <li><b>Arithmetic, not feasibility.</b> A bar can be dragged to 100% even where full electrification is not practical today, such as high-temperature industrial heat, aviation or shipping. The transport bar applies one factor to all transport fuel, including these.</li>
+      <li><b>“Fossil fuels” is shorthand.</b> The non-electric part of final consumption is mostly fossil fuels but also contains biomass, solar heat and geothermal heat.</li>
+      <li><b>Final energy only.</b> How the extra electricity is generated, grid losses, peak demand, costs and emissions are not modelled.</li>
+      <li><b>Cars and homes pages stand alone.</b> Each applies only its own change to the national figures and is not linked to the simulator's bars.</li>
+      <li><b>Different reference dates.</b> The energy balance is for 2025, the car counts are for the end of April 2026 and the household count is for 2021 (see section 8).</li>
+    </ul>
+  </div>
+
+  <div class="card" id="en-sources">
+    <h2>8 Sources and terms of use</h2>
+    <p>Three official statistics feed the calculations. Everything else on the site is either derived from them with the formulas above or is an assumption stated in sections 3, 5 and 6.</p>
+    <div class="tw"><table class="src">
+      <tr><th style="width:24%">Publication</th><th style="width:24%">What is used</th><th style="width:22%">Where it was downloaded</th><th>Terms of use</th></tr>
+      <tr>
+        <td><b>Ministry of Energy and Natural Resources (ETKB)</b>, General Directorate of Energy Affairs: “2025 Yılı Ulusal Enerji Denge Tablosu” (2025 National Energy Balance Table; the Ministry gives no English title). Publication date stated in the file: 13 November 2026.</td>
+        <td>Sheet “BİN TEP 2025”: electricity and total final consumption of the five sectors and eleven sub-sectors, non-energy use, total final consumption. Table footnote: natural gas at 9,155 kcal per m³.</td>
+        <td><a href="https://enerji.gov.tr/eigm-raporlari" target="_blank" rel="noopener">enerji.gov.tr/eigm-raporlari</a>, section “Ulusal Enerji Denge Tabloları”, file <a href="https://enerji.gov.tr/Media/Dizin/EIGM/tr/Raporlar/Ulusal_Enerji_Denge_Tablolari/2025.xlsx" target="_blank" rel="noopener">2025.xlsx</a></td>
+        <td>The Ministry's website has no terms-of-use or licence page. Its footer carries a general copyright notice (all rights reserved) and no statement on reuse. No open licence is stated. The table is an official statistic published for public use and is used here with the source cited.</td>
+      </tr>
+      <tr>
+        <td><b>Turkish Statistical Institute (TurkStat)</b>: “Motorlu Kara Taşıtları, Nisan 2026” (Road Motor Vehicles, April 2026), news bulletin no. 58042, 18 May 2026.</td>
+        <td>Attached table “Trafiğe kayıtlı otomobillerin yakıt cinsine göre dağılımı” (registered cars by fuel type): the fleet total and the petrol, diesel, LPG, hybrid, electric and unknown-fuel counts at the end of April 2026. “Unknown” is shown as “Other” on the site.</td>
+        <td><a href="https://veriportali.tuik.gov.tr/tr/press/58042" target="_blank" rel="noopener">veriportali.tuik.gov.tr/tr/press/58042</a></td>
+        <td rowspan="2">TurkStat's legal notice allows data from its website, publications and databases to be reused without asking permission, provided TurkStat is cited as the source. Copyright stays with TurkStat. <a href="https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari" target="_blank" rel="noopener">tuik.gov.tr/Kurumsal/Yasal_Uyari</a></td>
+      </tr>
+      <tr>
+        <td><b>TurkStat</b>: “İstatistiklerle Aile, 2021” (Statistics on Family, 2021), news bulletin no. 45632, 12 May 2022. Based on the address-based population register, reference year 2021.</td>
+        <td>Attached table of household numbers by household type and size: 25,329,833 households.</td>
+        <td><a href="https://veriportali.tuik.gov.tr/tr/press/45632" target="_blank" rel="noopener">veriportali.tuik.gov.tr/tr/press/45632</a></td>
+      </tr>
+    </table></div>
+    <h3>Energy Market Regulatory Authority (EPDK)</h3>
+    <p>An earlier footnote on the car page named EPDK alongside TurkStat. Every car count on the site matches the TurkStat table above, and no EPDK table is used for them. For reference: EPDK's website has no terms-of-use page; its annual market reports (listed at <a href="https://www.epdk.gov.tr/Detay/Icerik/3-0-94/dogal-gazyillik-sektor-raporu" target="_blank" rel="noopener">epdk.gov.tr</a>) state that all rights are reserved and that their content may not be used without citing the source.</p>
+    <h3>Policy reference values</h3>
+    <ul>
+      <li><b>24.9% in 2035, against 21.8% in 2020</b>: Ministry of Energy and Natural Resources, Türkiye National Energy Plan (2022), <a href="https://enerji.gov.tr/Media/Dizin/EIGM/tr/Raporlar/TUEP/T%C3%BCrkiye_National_Energy_Plan.pdf" target="_blank" rel="noopener">enerji.gov.tr</a>.</li>
+      <li><b>35% by 2035</b>: Türkiye's target under the Global Electrification Pledge, as reported in Ember, <a href="https://ember-energy.org/latest-insights/turkiye-could-electrify-85-of-its-energy-use" target="_blank" rel="noopener">“Türkiye could electrify 85% of its energy use”</a> (2026).</li>
+    </ul>
+    <h3>Background for the electric car factor</h3>
+    <p>The 3.7× factor is the author's round value. These published comparisons were used to check that it is reasonable; none of them is an input to the calculations.</p>
+    <ul>
+      <li>US Department of Energy and Environmental Protection Agency, fueleconomy.gov, “Where the Energy Goes: Electric Cars”: with regenerative braking an electric car delivers 87–91% of the energy it draws to the wheels.</li>
+      <li>Ember, “The EV leapfrog” (December 2025): an electric car is roughly three times as efficient as a combustion car; its method (20 kWh against 7.5 litres per 100 km) gives 3.75×.</li>
+      <li>California Low Carbon Fuel Standard regulation (Cal. Code Regs. tit. 17, § 95486): energy economy ratio of 3.4 for light-duty electric vehicles.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="en-run">
+    <h2>9 Where the calculations run</h2>
+    <p>The pages are static files. The numbers come from a small web service (a Cloudflare Worker) that holds the base-year data and the factors and runs the formulas above. The service receives only the bar or slider positions and the page language, and returns the results. Its code and the page source are kept in the author's own repository; the steps on this page describe everything it calculates.</p>
+    <p class="note">The 2025 base-year update was checked in two ways before it went live: the values in the service were compared with the balance table cell by cell, and the service's results were compared with an independent second implementation of the same formulas.</p>
+  </div>
+
+  <div class="card" id="en-ai">
+    <h2>10 Disclosure of AI use</h2>
+    <p>The pages, the charts and the calculation service were coded with an AI assistant (Claude, by Anthropic), working to the author's instructions. AI was also used to read the figures out of the energy balance spreadsheet, to run the consistency checks, and to draft the on-page text, this methodology and the English translation.</p>
+    <p>The definition of the electrification rate, the choice of data sources, the car and household data, and every efficiency and consumption assumption were set by the author, who also reviewed the text and checked the published figures.</p>
+    <p class="note">As per Ember's AI use policy, responsibility for the quality and accuracy of the output lies with the author.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TÜRKÇE ═══════════════════════════ -->
+<div data-lang="tr" class="doc">
+  <div class="mhead">
+    <h1>Yöntem ve veri</h1>
+    <div class="sub">Bu aracın dört sayfasının arkasındaki her kaynak, çarpan, hesap adımı ve varsayım. Hesaplar sayfaların içinde değil, yazarın işlettiği küçük bir web servisinde yapılır; bu not o servisin yaptığı her şeyin tam açıklamasıdır.</div>
+    <div class="stamp">Baz yıl 2025 · son güncelleme 11 Aralık 2026</div>
+  </div>
+
+  <div class="card">
+    <ul class="toc">
+      <li><a href="#tr-def">1 Ne ölçülüyor</a></li>
+      <li><a href="#tr-base">2 Baz yıl verisi</a></li>
+      <li><a href="#tr-sim">3 Simülatör</a></li>
+      <li><a href="#tr-fallacy">4 Oran yanılgısı</a></li>
+      <li><a href="#tr-cars">5 Otomobiller</a></li>
+      <li><a href="#tr-homes">6 Haneler</a></li>
+      <li><a href="#tr-limits">7 Varsayımlar ve sınırlar</a></li>
+      <li><a href="#tr-sources">8 Kaynaklar ve kullanım koşulları</a></li>
+      <li><a href="#tr-run">9 Hesaplar nerede yapılıyor</a></li>
+      <li><a href="#tr-ai">10 Yapay zekâ kullanımının açıklanması</a></li>
+    </ul>
+  </div>
+
+  <div class="card" id="tr-def">
+    <h2>1 Ne ölçülüyor</h2>
+    <p><b>Elektrifikasyon oranı</b>, elektriğin nihai enerji tüketimindeki payıdır:</p>
+    <div class="formula">elektrifikasyon oranı = beş nihai tüketim sektörünün elektrik tüketimi ÷ beş nihai tüketim sektörünün toplam enerji tüketimi</div>
+    <p>Beş sektör, ulusal enerji denge tablosundaki sanayi, ulaştırma, konut, ticaret ve hizmetler ile tarım ve hayvancılıktır. Denge tablosunun iki satırı paydaya alınmaz:</p>
+    <ul>
+      <li><b>Enerji dışı tüketim</b> (petrokimya ham maddesi, bitüm ve benzerleri). Bu yakıtlar enerji için yakılmaz, malzeme olarak kullanılır; dolayısıyla elektriğe çevrilemez.</li>
+      <li><b>İstatistiksel fark</b>. Bu bir dengeleme kalemidir, kimsenin tüketimi değildir.</li>
+    </ul>
+    <p>Bu tanımla 2025 oranı <b>27.271,5 ÷ 126.380,9 bin TEP = %21,58</b> olur. Ulusal Enerji Planı’nın 2020 rakamı (%21,8) aynı esasa dayanır; iki rakam bu nedenle karşılaştırılabilir. Enerji dışı tüketim ve istatistiksel fark paydada bırakılsaydı 2025 rakamı %20,41 olurdu.</p>
+    <p class="note">Birim: yayımlandığı gibi, alt ısıl değer üzerinden bin ton eşdeğer petrol (bin TEP). Sayfalarda TWh gösterilen yerlerde çevrim 1 bin TEP = 11,63 GWh’tir. Her şey nihai enerjidir, yani tüketiciye ulaşan enerjidir. Santral kayıpları, şebeke kayıpları ve emisyonlar aracın kapsamı dışındadır.</p>
+  </div>
+
+  <div class="card" id="tr-base">
+    <h2>2 Baz yıl verisi (2025)</h2>
+    <p>Bütün başlangıç değerleri tek bir tablodan gelir: Enerji ve Tabii Kaynaklar Bakanlığı’nın 2025 Yılı Ulusal Enerji Denge Tablosu, “BİN TEP 2025” sayfası, “Elektrik” ve “TOPLAM” sütunları. Hiçbir değer tahmin edilmemiş veya düzeltilmemiştir.</p>
+    <div class="tw"><table>
+      <tr><th>Sektör</th><th class="n">Elektrik (bin TEP)</th><th class="n">Toplam (bin TEP)</th><th class="n">Elektrifikasyon oranı</th><th class="n">Verim çarpanı</th></tr>
+      <tr><td>Sanayi</td><td class="n">11.653,6</td><td class="n">39.482,0</td><td class="n">%29,52</td><td class="n">2×</td></tr>
+      <tr><td>Ulaştırma</td><td class="n">301,3</td><td class="n">36.584,7</td><td class="n">%0,82</td><td class="n">2,27×</td></tr>
+      <tr><td>Konut</td><td class="n">6.558,0</td><td class="n">30.685,9</td><td class="n">%21,37</td><td class="n">2,5×</td></tr>
+      <tr><td>Ticaret ve Hizmetler</td><td class="n">7.452,1</td><td class="n">13.985,1</td><td class="n">%53,29</td><td class="n">2,5×</td></tr>
+      <tr><td>Tarım ve Hayvancılık</td><td class="n">1.306,4</td><td class="n">5.643,2</td><td class="n">%23,15</td><td class="n">2,5×</td></tr>
+      <tr class="tot"><td>Beş sektör</td><td class="n">27.271,5</td><td class="n">126.380,9</td><td class="n">%21,58</td><td class="n"></td></tr>
+    </table></div>
+    <p>Bu değerlerin denge tablosunun kendi toplamına bağlanışı:</p>
+    <div class="formula">beş sektör 126.380,9 + enerji dışı tüketim 6.801,4 + istatistiksel fark 425,8 = toplam nihai enerji tüketimi 133.608,1 bin TEP</div>
+    <p class="note">2025 tablosunda istatistiksel fark satırının toplam hücresi boştur; 425,8 değeri tablonun “toplam nihai tüketim” satırından “sektörler toplamı” satırı çıkarılarak bulunmuştur.</p>
+    <h3>Simülatörde gösterilen alt sektörler</h3>
+    <p>On bir alt sektör, bağlı olduğu ana sektörün altında açılabilir. Bunlar aynı denge tablosunun satırlarıdır; parantez içindeki sayılar NACE kodlarıdır. Alt sektörlerin toplamı ana sektöre eşit değildir: sanayinin ve ulaştırmanın geri kalanı ayrıca gösterilmez.</p>
+    <div class="tw"><table>
+      <tr><th>Alt sektör</th><th>Ana sektör</th><th class="n">Elektrik (bin TEP)</th><th class="n">Toplam (bin TEP)</th><th class="n">Oran</th><th class="n">Çarpan</th></tr>
+      <tr><td>Demir-Çelik Ürünleri İmalatı (24)</td><td>Sanayi</td><td class="n">2.637,9</td><td class="n">8.518,7</td><td class="n">%31,0</td><td class="n">2×</td></tr>
+      <tr><td>Çimento Ürünleri İmalatı (23)</td><td>Sanayi</td><td class="n">989,5</td><td class="n">8.713,1</td><td class="n">%11,4</td><td class="n">1,5×</td></tr>
+      <tr><td>Gıda Ürünleri İmalatı (10)</td><td>Sanayi</td><td class="n">823,1</td><td class="n">2.848,6</td><td class="n">%28,9</td><td class="n">2,5×</td></tr>
+      <tr><td>Kimyasal Ürünlerin İmalatı (20)</td><td>Sanayi</td><td class="n">672,1</td><td class="n">3.058,5</td><td class="n">%22,0</td><td class="n">2×</td></tr>
+      <tr><td>Tekstil Ürünleri İmalatı (13)</td><td>Sanayi</td><td class="n">1.254,8</td><td class="n">2.768,8</td><td class="n">%45,3</td><td class="n">2,5×</td></tr>
+      <tr><td>Seramik Ürünleri İmalatı (23)</td><td>Sanayi</td><td class="n">248,2</td><td class="n">1.242,6</td><td class="n">%20,0</td><td class="n">2×</td></tr>
+      <tr><td>Demir Dışı Metal Ürünlerin İmalatı (24)</td><td>Sanayi</td><td class="n">440,6</td><td class="n">849,6</td><td class="n">%51,9</td><td class="n">2×</td></tr>
+      <tr><td>Cam Ürünleri İmalatı (23)</td><td>Sanayi</td><td class="n">228,0</td><td class="n">1.009,9</td><td class="n">%22,6</td><td class="n">2×</td></tr>
+      <tr><td>Kauçuk, Plastik Ürünlerin İmalatı (22)</td><td>Sanayi</td><td class="n">752,0</td><td class="n">1.152,6</td><td class="n">%65,2</td><td class="n">2,5×</td></tr>
+      <tr><td>Demiryolları</td><td>Ulaştırma</td><td class="n">145,3</td><td class="n">267,2</td><td class="n">%54,4</td><td class="n">2,5×</td></tr>
+      <tr><td>Şeker Üretimi (10.81)</td><td>Sanayi</td><td class="n">78,9</td><td class="n">183,2</td><td class="n">%43,1</td><td class="n">2,5×</td></tr>
+    </table></div>
+  </div>
+
+  <div class="card" id="tr-sim">
+    <h2>3 Simülatör</h2>
+    <p>Her sektörün bir çubuğu vardır. Çubuğu sürüklemek, o sektörün ulaşmasını istediğiniz elektrifikasyon oranını belirler. Araç, bu orana varmak için sektördeki yakıtın ne kadarının elektriğe çevrilmesi gerektiğini ve bunun sektör toplamını ve ulusal oranı nasıl değiştirdiğini hesaplar.</p>
+    <h3>1. adım: ikame</h3>
+    <p>Elektrik tüketimi <i>E₀</i>, diğer enerji tüketimi <i>F₀</i> (toplam eksi elektrik) ve verim çarpanı <i>r</i> olan bir sektörde, diğer enerjinin <i>x</i> kadarlık payı elektriğe çevrildiğinde:</p>
+    <div class="formula">
+      elektrik <i>E</i> = <i>E₀</i> + <i>x</i> · <i>F₀</i> ÷ <i>r</i><br>
+      diğer enerji <i>F</i> = (1 − <i>x</i>) · <i>F₀</i><br>
+      sektör toplamı <i>T</i> = <i>E</i> + <i>F</i> = <i>T₀</i> − <i>x</i> · <i>F₀</i> · (1 − 1 ÷ <i>r</i>)
+    </div>
+    <p>Verim çarpanı, aynı hizmeti verirken bir birim elektriğin kaç birim yakıtın yerini aldığını söyler. Çarpan 2,5 ise ısı pompası, 2,5 kWh yakıtın verdiği ısıyı 1 kWh elektrikle verir. Sektörün oranı yükselirken toplam tüketiminin düşmesinin nedeni budur.</p>
+    <h3>2. adım: çubuğun konumundan dönüştürülen paya</h3>
+    <p>Çubuk hedef oranı belirler: <i>s</i> = <i>E</i> ÷ <i>T</i>. Yukarıdaki denklemler <i>x</i> için çözülür:</p>
+    <div class="formula"><i>x</i> = (<i>s</i> · <i>T₀</i> − <i>E₀</i>) ÷ ((1 − <i>s</i>) · <i>F₀</i> ÷ <i>r</i> + <i>s</i> · <i>F₀</i>)</div>
+    <p>Çubuk sektörün 2025 oranının altına inemez; %100, sektördeki elektrik dışı enerjinin tamamının elektriğe çevrildiği anlamına gelir.</p>
+    <h3>3. adım: ulusal oran</h3>
+    <div class="formula">ulusal oran = beş sektörün <i>E</i> toplamı ÷ beş sektörün <i>T</i> toplamı</div>
+    <p><b>Örnek.</b> Ulaştırmayı %50’ye getirin. Ulaştırma 301,3 bin TEP elektrik ve 36.283,4 bin TEP yakıtla başlar; çarpan 2,27’dir. Formül <i>x</i> = %68,9 verir: elektriğin sektör enerjisinin yarısına ulaşması için yakıtın üçte ikisinden fazlasının dönüştürülmesi gerekir. Elektrik 11.310 bin TEP’e, yakıt 11.310 bin TEP’e gelir; sektör toplamı 36.585’ten 22.610 bin TEP’e düşer. Diğer sektörler değişmezken ulusal oran %21,58’den %34,05’e çıkar.</p>
+    <h3>Verim çarpanları</h3>
+    <div class="tw"><table>
+      <tr><th>Teknoloji veya sektör</th><th class="n">Çarpan</th><th>Neyi temsil ediyor</th></tr>
+      <tr><td>Elektrikli otomobil</td><td class="n">3,7×</td><td>Aynı mesafede bataryalı elektrikli otomobil ile içten yanmalı otomobil</td></tr>
+      <tr><td>Elektrikli ağır vasıta</td><td class="n">1,8×</td><td>Aynı mesafede elektrikli kamyon veya otobüs ile dizel olanı</td></tr>
+      <tr><td>Ulaştırma sektörü çubuğu</td><td class="n">2,27×</td><td>Yukarıdaki ikisinin harmanı; ulaştırma yakıtının %40’ını otomobillerin, %60’ını ağır vasıtaların tükettiği varsayımıyla: 1 ÷ (0,40 ÷ 3,7 + 0,60 ÷ 1,8)</td></tr>
+      <tr><td>Konut; ticaret ve hizmetler</td><td class="n">2,5×</td><td>Aynı ısı için ısı pompası ile yakıtlı kazan (ısı pompası enerjinin %40’ını kullanır)</td></tr>
+      <tr><td>Tarım ve hayvancılık</td><td class="n">2,5×</td><td>Yazarın sektör için varsayımı</td></tr>
+      <tr><td>Sanayi sektörü çubuğu</td><td class="n">2×</td><td>Yakıtla üretilen ısıya karşı sanayi tipi ısı pompası</td></tr>
+      <tr><td>Çimento</td><td class="n">1,5×</td><td rowspan="4">Yazarın her alt sektör için varsayımı</td></tr>
+      <tr><td>Demir-çelik, kimya, seramik, demir dışı metaller, cam</td><td class="n">2×</td></tr>
+      <tr><td>Gıda, tekstil, kauçuk ve plastik, şeker</td><td class="n">2,5×</td></tr>
+      <tr><td>Demiryolları</td><td class="n">2,5×</td></tr>
+    </table></div>
+    <p>Bu çarpanlar <b>yazarın seçtiği, yuvarlak ve gösterge niteliğinde değerlerdir</b>. Ölçüm değildir ve denge tablosundan gelmez. Elektrikli otomobil çarpanı yayımlanmış karşılaştırmaların aralığı içindedir (bkz. 8. bölüm); diğerleri yazarın çalışma varsayımlarıdır ve öyle okunmalıdır. Bir çarpanı değiştirmek başlangıç oranlarını değil, sektör toplamının ne kadar düşeceğini değiştirir.</p>
+    <h3>Alt sektör çubukları</h3>
+    <p>Alt sektör çubuğu da aynı şekilde çalışır; çifte sayımı önleyen iki kural vardır:</p>
+    <ol>
+      <li>Ana sektör çubuğunun dönüştürdüğü <i>x</i> payı, ana sektörün çarpanıyla ve aynı oranda önce alt sektöre uygulanır.</li>
+      <li>Alt sektör çubuğu ardından yalnızca kalan yakıta, alt sektörün kendi çarpanıyla etki eder. Sağladığı ek elektrik ve tasarruf ulusal toplamlara eklenir.</li>
+    </ol>
+    <h3>Ulusal çubuktaki referans işaretleri</h3>
+    <ul>
+      <li><b>%24,9</b>: Türkiye Ulusal Enerji Planı’nın 2035 için verdiği, elektriğin nihai enerji tüketimindeki payı.</li>
+      <li><b>%35</b>: Türkiye’nin Küresel Elektrifikasyon Taahhüdü kapsamındaki 2035 hedefi.</li>
+    </ul>
+    <p class="note">Yuvarlama: servis sektör enerjilerini en yakın 10 bin TEP’e, oranları yüzde puanın iki ondalığına yuvarlayarak döndürür; bu nedenle gösterilen rakamların toplamı, gösterilen toplamdan son hanede farklı olabilir.</p>
+  </div>
+
+  <div class="card" id="tr-fallacy">
+    <h2>4 Elektrifikasyon oranı yanılgısı</h2>
+    <p>Bu sayfa, otomobillerin veya kazanların belirli bir payını dönüştürmenin elektrifikasyon oranını neden aynı ölçüde yükseltmediğini gösterir.</p>
+    <h3>Eğriler</h3>
+    <p>Tek bir iş yapan (yalnız sürüş ya da yalnız ısınma) ve hiç elektrik kullanmadan başlayan bir sistem düşünün. Hizmetin dönüştürülen payı <i>p</i> olsun. Hizmetin her birimi için dönüştürülen kısım 1 ÷ <i>r</i> birim elektrik, kalan kısım 1 birim yakıt ister:</p>
+    <div class="formula">elektrifikasyon oranı = (<i>p</i> ÷ <i>r</i>) ÷ (<i>p</i> ÷ <i>r</i> + 1 − <i>p</i>) = <i>p</i> ÷ (<i>p</i> + <i>r</i> · (1 − <i>p</i>))</div>
+    <p>Dört eğri çizilir: <i>r</i> = 3,7 (elektrikli otomobil), 2,5 (konutta ısı pompası), 2 (sanayi ısı pompası) ve 1,8 (elektrikli ağır vasıta). %35 dönüşümde oran sırasıyla %12,7, %17,7, %21,2 ve %23,0’dır. %35 orana ulaşmak için %66,6, %57,4, %51,9 ve %49,2 dönüşüm gerekir.</p>
+    <h3>On otomobil</h3>
+    <p>Birbirinin aynı on otomobil aynı mesafeyi gidiyor. <i>k</i> tanesi elektrikli olduğunda (çarpan 3,7):</p>
+    <div class="formula">oran = (<i>k</i> ÷ 3,7) ÷ (<i>k</i> ÷ 3,7 + 10 − <i>k</i>) &nbsp;→&nbsp; 10 otomobilin 5’i elektrikliyse %21,3</div>
+    <h3>On hane</h3>
+    <p>Birbirinin aynı on hanenin her biri 1 birim yakıt yakıyor ve zaten 0,272 birim elektrik kullanıyor. Bu oran Türkiye’nin 2025 konut dengesidir: 76,3 TWh elektriğe karşı 280,6 TWh diğer enerji; grup bu nedenle %21,4’ten başlar. Isı pompasına geçen hane, 1 birim yakıtın yerine 0,4 birim elektrik kullanır:</p>
+    <div class="formula">oran = (2,72 + 0,4 · <i>k</i>) ÷ (2,72 + 0,4 · <i>k</i> + 10 − <i>k</i>) &nbsp;→&nbsp; 10 hanenin 5’i dönüşmüşse %48,5</div>
+  </div>
+
+  <div class="card" id="tr-cars">
+    <h2>5 Otomobillerin elektrifikasyonu</h2>
+    <p>Bu sayfa otomobil parkının aşağıdan yukarıya bir modelidir. Enerji dengesinin ulaştırma satırını kullanmaz: parkın enerjisi otomobil sayısından, gidilen mesafeden ve tüketimden hesaplanır.</p>
+    <h3>Girdiler</h3>
+    <div class="tw"><table>
+      <tr><th>Yakıt</th><th class="n">Otomobil</th><th class="n">Yıllık km</th><th class="n">100 km’de litre</th><th class="n">Litre başına MJ</th><th class="n">100 km’de kWh</th><th class="n">Elektrikli otomobile göre</th><th class="n">Bugün TWh</th></tr>
+      <tr><td>Benzin</td><td class="n">5.485.169</td><td class="n">13.075</td><td class="n">7,5</td><td class="n">34</td><td class="n">70,8</td><td class="n">3,9×</td><td class="n">50,8</td></tr>
+      <tr><td>Dizel</td><td class="n">5.707.030</td><td class="n">15.660</td><td class="n">5,5</td><td class="n">38</td><td class="n">58,1</td><td class="n">3,2×</td><td class="n">51,9</td></tr>
+      <tr><td>LPG</td><td class="n">5.245.753</td><td class="n">12.043</td><td class="n">9,0</td><td class="n">25</td><td class="n">62,5</td><td class="n">3,5×</td><td class="n">39,5</td></tr>
+      <tr><td>Hibrit</td><td class="n">800.402</td><td class="n">22.938</td><td class="n">4,5</td><td class="n">34</td><td class="n">42,5</td><td class="n">2,4×</td><td class="n">7,8</td></tr>
+      <tr><td>Diğer</td><td class="n">34.942</td><td class="n">13.859</td><td class="n">7,5</td><td class="n">34</td><td class="n">70,8</td><td class="n">3,9×</td><td class="n">0,3</td></tr>
+      <tr><td>Elektrik</td><td class="n">423.793</td><td class="n">17.582</td><td class="n">–</td><td class="n">–</td><td class="n">18,0</td><td class="n">–</td><td class="n">1,3</td></tr>
+      <tr class="tot"><td>Park</td><td class="n">17.697.089</td><td></td><td></td><td></td><td></td><td></td><td class="n">151,7</td></tr>
+    </table></div>
+    <ul>
+      <li>Yakıt türüne göre <b>otomobil sayıları</b> TÜİK’in Nisan 2026 sonu itibarıyla trafiğe kayıtlı otomobil rakamlarıdır (bkz. 8. bölüm). “Diğer”, TÜİK’in “yakıt cinsi bilinmeyen” grubudur; benzinli otomobil gibi ele alınır.</li>
+      <li><b>Yıllık mesafe, yakıt tüketimi ve ısıl değerler</b>, her yakıt türünün ortalama otomobili için yazarın varsayımlarıdır. Resmî istatistik değildir.</li>
+      <li><b>Elektrikli otomobil tüketimi</b>, 100 km’de 18 kWh varsayılmıştır.</li>
+      <li>Hibritler içten yanmalı otomobil sayılır: enerjilerinin tamamı yakıttır.</li>
+    </ul>
+    <h3>Hesap</h3>
+    <div class="formula">
+      bir grubun yakıt enerjisi = otomobil × km × (litre ÷ 100) × litre başına MJ; 3,6 MJ = 1 kWh ile çevrilir<br>
+      elektrikli otomobillerin elektriği = otomobil × km × 18 ÷ 100 kWh
+    </div>
+    <p>Kaydırıcı <i>σ</i>’yı, yani parkın <b>adet olarak</b> elektrikli payını belirler. Bugünkü %2,4’ten başlar (17.697.089 otomobilin 423.793’ü). Bugünkü içten yanmalı otomobillerin dönüştürülen payı:</p>
+    <div class="formula"><i>y</i> = (<i>σ</i> × 17.697.089 − 423.793) ÷ 17.273.296</div>
+    <p>Her yakıt grubu otomobillerinin aynı <i>y</i> payını kaybeder. Dönüşen otomobil, geldiği grubun yıllık mesafesini korur ve 100 km’de 18 kWh kullanır. Park bugünkü büyüklüğünde tutulur.</p>
+    <div class="formula">
+      parkın enerji bazlı oranı = elektrik ÷ (elektrik + kalan yakıt)<br>
+      ulusal oran = (27.271,5 + Δelektrik) ÷ (126.380,9 + Δelektrik + Δyakıt); bin TEP, Δyakıt negatif
+    </div>
+    <p>Ulusal rakamlara yalnızca otomobillerin yarattığı değişim uygulanır; diğer bütün sektörler 2025 değerinde kalır.</p>
+    <div class="tw"><table>
+      <tr><th class="n">Otomobillerin elektrikli payı</th><th class="n">Elektrik (TWh)</th><th class="n">Yakıt (TWh)</th><th class="n">Park toplamı (TWh)</th><th class="n">Parkın enerji bazlı oranı</th><th class="n">Ulusal oran</th></tr>
+      <tr><td class="n">%2,4 (bugün)</td><td class="n">1,3</td><td class="n">150,3</td><td class="n">151,7</td><td class="n">%0,9</td><td class="n">%21,58</td></tr>
+      <tr><td class="n">%25</td><td class="n">11,5</td><td class="n">115,5</td><td class="n">127,0</td><td class="n">%9,0</td><td class="n">%22,65</td></tr>
+      <tr><td class="n">%50</td><td class="n">22,7</td><td class="n">77,0</td><td class="n">99,7</td><td class="n">%22,8</td><td class="n">%23,88</td></tr>
+      <tr><td class="n">%75</td><td class="n">33,9</td><td class="n">38,5</td><td class="n">72,4</td><td class="n">%46,8</td><td class="n">%25,15</td></tr>
+      <tr><td class="n">%100</td><td class="n">45,1</td><td class="n">0,0</td><td class="n">45,1</td><td class="n">%100</td><td class="n">%26,48</td></tr>
+    </table></div>
+    <p class="note">Simülatördeki ulaştırma çubuğu ile bu sayfa farklı sorulara yanıt verir ve farklı girdiler kullanır (orada ulaştırma satırının tamamına tek bir 2,27× çarpanı, burada otomobil sayımı); sonuçlarının birbirini tutması beklenmez.</p>
+  </div>
+
+  <div class="card" id="tr-homes">
+    <h2>6 Hanelerin elektrifikasyonu</h2>
+    <p>Bu sayfa Türkiye’deki hanelerin ısınmasını yakıttan ısı pompasına çevirir.</p>
+    <h3>Girdiler</h3>
+    <div class="tw"><table>
+      <tr><th>Girdi</th><th class="n">Değer</th><th>Kaynağı</th></tr>
+      <tr><td>Hane sayısı</td><td class="n">25.329.833</td><td>TÜİK, 2021 (bkz. 8. bölüm)</td></tr>
+      <tr><td>Ortalama hanenin yakıt tüketimi</td><td class="n">yılda 950 m³ doğal gaz eşdeğeri</td><td>Yazarın varsayımı. Kömür ve odun dahil bütün ısınma yakıtlarını gaz cinsinden temsil eder.</td></tr>
+      <tr><td>Doğal gazın enerji içeriği</td><td class="n">m³ başına 9.155 kcal</td><td>Enerji denge tablosunda belirtilen çevrim değeri</td></tr>
+      <tr><td>Aynı ısı için ısı pompasının elektriği</td><td class="n">yakıt enerjisinin %40’ı (çarpan 2,5×)</td><td>Yazarın varsayımı</td></tr>
+    </table></div>
+    <h3>Hesap</h3>
+    <div class="formula">
+      hane başına yakıt = 950 m³ × 9.155 kcal = 0,870 TEP = yılda 10,1 MWh<br>
+      bütün haneler = 25.329.833 × 10,1 MWh = 256,2 TWh (22,0 milyon TEP)<br>
+      dönüşen hane = 10,1 MWh × 0,40 = 4,0 MWh elektrik
+    </div>
+    <p>Kaydırıcı <i>σ</i>’yı, yani dönüşen hanelerin payını belirler. Sıfırdan başlar: başlangıçta her hane yakıtla ısınıyor kabul edilir; bugün ısınmada kullanılan elektrik mevcut konut elektriğinin içinde kalır.</p>
+    <div class="formula">
+      ısı pompası elektriği = <i>σ</i> × 256,2 × 0,40 TWh<br>
+      kalan yakıt = (1 − <i>σ</i>) × 256,2 TWh<br>
+      konut sektörü: elektrik = 76,3 + ısı pompası elektriği; diğer enerji = 280,6 − <i>σ</i> × 256,2 TWh<br>
+      ulusal oran = (27.271,5 + Δelektrik) ÷ (126.380,9 + Δelektrik + Δyakıt); bin TEP
+    </div>
+    <div class="tw"><table>
+      <tr><th class="n">Dönüşen haneler</th><th class="n">Isı pompası elektriği (TWh)</th><th class="n">Kalan yakıt (TWh)</th><th class="n">Konut sektörü oranı</th><th class="n">Ulusal oran</th></tr>
+      <tr><td class="n">%0 (bugün)</td><td class="n">0,0</td><td class="n">256,2</td><td class="n">%21,4</td><td class="n">%21,58</td></tr>
+      <tr><td class="n">%25</td><td class="n">25,6</td><td class="n">192,2</td><td class="n">%32,0</td><td class="n">%23,95</td></tr>
+      <tr><td class="n">%50</td><td class="n">51,2</td><td class="n">128,1</td><td class="n">%45,5</td><td class="n">%26,45</td></tr>
+      <tr><td class="n">%100</td><td class="n">102,5</td><td class="n">0,0</td><td class="n">%88,0</td><td class="n">%31,89</td></tr>
+    </table></div>
+    <p class="note">950 m³ ortalaması hane yakıtını 22,0 milyon TEP’e getirir; bu, 2025 dengesindeki 24,1 milyon TEP’lik elektrik dışı konut tüketiminin altındadır. Bütün haneler dönüştüğünde konut sektörünün %100’e değil %88’e ulaşmasının nedeni budur: dengedeki konut yakıtının 24,4 TWh’lik kısmı ortalamanın kapsamadığı tüketimdir.</p>
+  </div>
+
+  <div class="card" id="tr-limits">
+    <h2>7 Varsayımlar ve sınırlar</h2>
+    <ul>
+      <li><b>Tahmin değil, anlık görüntü.</b> Tüketim, otomobil parkı ve hane sayısı başlangıç değerinde kalır. Talep, nüfus veya araç sayısı artmaz; bir zaman çizelgesi yoktur.</li>
+      <li><b>Aynı hizmet.</b> Dönüşen otomobil aynı mesafeyi gider, dönüşen hane aynı ısıyı alır. Davranış değişmez.</li>
+      <li><b>Sabit verim çarpanları.</b> Dönüştürülen pay ne olursa olsun her sektör veya alt sektör için tek çarpan kullanılır. Gerçekte önce kolay kullanımlar dönüşür ve çarpan teknolojiye, iklime ve proses sıcaklığına göre değişir.</li>
+      <li><b>Yapılabilirlik değil, aritmetik.</b> Yüksek sıcaklıklı sanayi ısısı, havacılık veya denizcilik gibi bugün tam elektrifikasyonun pratik olmadığı yerlerde bile çubuk %100’e çekilebilir. Ulaştırma çubuğu, bunlar dahil bütün ulaştırma yakıtına tek çarpan uygular.</li>
+      <li><b>“Fosil yakıtlar” bir kısaltmadır.</b> Nihai tüketimin elektrik dışı kısmı ağırlıkla fosil yakıttır, ama biyokütle, güneş ısısı ve jeotermal ısıyı da içerir.</li>
+      <li><b>Yalnız nihai enerji.</b> Ek elektriğin nasıl üretileceği, şebeke kayıpları, puant talep, maliyetler ve emisyonlar modellenmez.</li>
+      <li><b>Otomobil ve hane sayfaları bağımsızdır.</b> Her biri ulusal rakamlara yalnız kendi değişimini uygular; simülatörün çubuklarına bağlı değildir.</li>
+      <li><b>Farklı referans tarihleri.</b> Enerji dengesi 2025 yılına, otomobil sayıları Nisan 2026 sonuna, hane sayısı 2021 yılına aittir (bkz. 8. bölüm).</li>
+    </ul>
+  </div>
+
+  <div class="card" id="tr-sources">
+    <h2>8 Kaynaklar ve kullanım koşulları</h2>
+    <p>Hesaplara üç resmî istatistik girer. Sitedeki diğer her şey ya bunlardan yukarıdaki formüllerle türetilir ya da 3., 5. ve 6. bölümlerde belirtilen bir varsayımdır.</p>
+    <div class="tw"><table class="src">
+      <tr><th style="width:24%">Yayın</th><th style="width:24%">Ne kullanıldı</th><th style="width:22%">Nereden indirildi</th><th>Kullanım koşulları</th></tr>
+      <tr>
+        <td><b>Enerji ve Tabii Kaynaklar Bakanlığı (ETKB)</b>, Enerji İşleri Genel Müdürlüğü: “2025 Yılı Ulusal Enerji Denge Tablosu”. Dosyada belirtilen yayım tarihi: 13 Kasım 2026.</td>
+        <td>“BİN TEP 2025” sayfası: beş sektörün ve on bir alt sektörün elektrik ve toplam nihai tüketimi, enerji dışı tüketim, toplam nihai tüketim. Tablo dipnotu: doğal gaz için m³ başına 9.155 kcal.</td>
+        <td><a href="https://enerji.gov.tr/eigm-raporlari" target="_blank" rel="noopener">enerji.gov.tr/eigm-raporlari</a>, “Ulusal Enerji Denge Tabloları” bölümü, <a href="https://enerji.gov.tr/Media/Dizin/EIGM/tr/Raporlar/Ulusal_Enerji_Denge_Tablolari/2025.xlsx" target="_blank" rel="noopener">2025.xlsx</a> dosyası</td>
+        <td>Bakanlığın sitesinde kullanım koşulları veya lisans sayfası yoktur. Alt bilgide genel bir telif bildirimi (tüm hakları saklıdır) bulunur; yeniden kullanıma ilişkin bir ifade yoktur. Açık lisans belirtilmemiştir. Tablo kamuya açık yayımlanan resmî bir istatistiktir ve burada kaynak gösterilerek kullanılmıştır.</td>
+      </tr>
+      <tr>
+        <td><b>Türkiye İstatistik Kurumu (TÜİK)</b>: “Motorlu Kara Taşıtları, Nisan 2026” haber bülteni, sayı 58042, 18 Mayıs 2026.</td>
+        <td>Ekli “Trafiğe kayıtlı otomobillerin yakıt cinsine göre dağılımı” tablosu: Nisan 2026 sonu itibarıyla park toplamı ile benzin, dizel, LPG, hibrit, elektrik ve yakıt cinsi bilinmeyen otomobil sayıları. “Bilinmeyen” sitede “Diğer” olarak gösterilir.</td>
+        <td><a href="https://veriportali.tuik.gov.tr/tr/press/58042" target="_blank" rel="noopener">veriportali.tuik.gov.tr/tr/press/58042</a></td>
+        <td rowspan="2">TÜİK’in yasal uyarısına göre internet sitesinden, yayınlarından veya veri tabanlarından elde edilen veriler, TÜİK kaynak gösterilerek izin alınmadan yeniden kullanılabilir. Telif hakkı TÜİK’te kalır. <a href="https://www.tuik.gov.tr/Kurumsal/Yasal_Uyari" target="_blank" rel="noopener">tuik.gov.tr/Kurumsal/Yasal_Uyari</a></td>
+      </tr>
+      <tr>
+        <td><b>TÜİK</b>: “İstatistiklerle Aile, 2021” haber bülteni, sayı 45632, 12 Mayıs 2022. Adrese Dayalı Nüfus Kayıt Sistemi’ne dayanır; referans yılı 2021.</td>
+        <td>Ekli hanehalkı tipine ve büyüklüğüne göre hanehalkı sayısı tablosu: 25.329.833 hane.</td>
+        <td><a href="https://veriportali.tuik.gov.tr/tr/press/45632" target="_blank" rel="noopener">veriportali.tuik.gov.tr/tr/press/45632</a></td>
+      </tr>
+    </table></div>
+    <h3>Enerji Piyasası Düzenleme Kurumu (EPDK)</h3>
+    <p>Otomobil sayfasının önceki dipnotunda TÜİK’in yanında EPDK da anılıyordu. Sitedeki bütün otomobil sayıları yukarıdaki TÜİK tablosuyla birebir aynıdır; bu sayılar için hiçbir EPDK tablosu kullanılmamıştır. Bilgi için: EPDK’nın sitesinde kullanım koşulları sayfası yoktur; yıllık piyasa raporlarında (<a href="https://www.epdk.gov.tr/Detay/Icerik/3-0-94/dogal-gazyillik-sektor-raporu" target="_blank" rel="noopener">epdk.gov.tr</a>) tüm hakların saklı olduğu ve içeriğin kaynak gösterilmeden kullanılamayacağı belirtilir.</p>
+    <h3>Politika referans değerleri</h3>
+    <ul>
+      <li><b>2035’te %24,9 ve 2020’de %21,8</b>: Enerji ve Tabii Kaynaklar Bakanlığı, Türkiye Ulusal Enerji Planı (2022), <a href="https://enerji.gov.tr/Media/Dizin/EIGM/tr/Raporlar/TUEP/T%C3%BCrkiye_National_Energy_Plan.pdf" target="_blank" rel="noopener">enerji.gov.tr</a>.</li>
+      <li><b>2035’e kadar %35</b>: Türkiye’nin Küresel Elektrifikasyon Taahhüdü kapsamındaki hedefi; aktaran: Ember, <a href="https://ember-energy.org/tr/analizler/turkiyenin-enerji-tuketiminin-85i-elektrikle-karsilanabilir/" target="_blank" rel="noopener">“Türkiye’nin enerji tüketiminin %85’i elektrikle karşılanabilir”</a> (2026).</li>
+    </ul>
+    <h3>Elektrikli otomobil çarpanının dayanağı</h3>
+    <p>3,7× çarpanı yazarın yuvarlak değeridir. Aşağıdaki yayımlanmış karşılaştırmalar bu değerin makul olduğunu sınamak için kullanılmıştır; hiçbiri hesaplara girdi değildir.</p>
+    <ul>
+      <li>ABD Enerji Bakanlığı ve Çevre Koruma Ajansı, fueleconomy.gov, “Where the Energy Goes: Electric Cars”: rejeneratif frenlemeyle elektrikli otomobil çektiği enerjinin %87–91’ini tekerleğe ulaştırır.</li>
+      <li>Ember, “The EV leapfrog” (Aralık 2025): elektrikli otomobil içten yanmalı otomobilin kabaca üç katı verimlidir; yöntemindeki değerler (100 km’de 20 kWh’e karşı 7,5 litre) 3,75× verir.</li>
+      <li>Kaliforniya Düşük Karbonlu Yakıt Standardı yönetmeliği (Cal. Code Regs. tit. 17, § 95486): hafif elektrikli araçlar için enerji ekonomisi oranı 3,4.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="tr-run">
+    <h2>9 Hesaplar nerede yapılıyor</h2>
+    <p>Sayfalar statik dosyalardır. Rakamlar, baz yıl verisini ve çarpanları tutan ve yukarıdaki formülleri çalıştıran küçük bir web servisinden (Cloudflare Worker) gelir. Servis yalnızca çubuk veya kaydırıcı konumlarını ve sayfa dilini alır, sonuçları döndürür. Servisin kodu ve sayfaların kaynağı yazarın kendi deposunda tutulur; bu sayfadaki adımlar servisin hesapladığı her şeyi anlatır.</p>
+    <p class="note">2025 baz yılı güncellemesi yayına alınmadan önce iki şekilde denetlendi: servisteki değerler denge tablosuyla hücre hücre karşılaştırıldı ve servisin sonuçları, aynı formüllerin bağımsız ikinci bir uygulamasının sonuçlarıyla karşılaştırıldı.</p>
+  </div>
+
+  <div class="card" id="tr-ai">
+    <h2>10 Yapay zekâ kullanımının açıklanması</h2>
+    <p>Sayfalar, grafikler ve hesap servisi, yazarın yönlendirmesiyle çalışan bir yapay zekâ asistanıyla (Anthropic’in Claude’u) kodlandı. Yapay zekâ ayrıca enerji denge tablosundaki rakamları okumak, tutarlılık denetimlerini çalıştırmak ve sayfa metinlerini, bu yöntem notunu ve İngilizce çeviriyi taslak olarak yazmak için kullanıldı.</p>
+    <p>Elektrifikasyon oranının tanımı, veri kaynaklarının seçimi, otomobil ve hane verileri ile bütün verim ve tüketim varsayımları yazar tarafından belirlendi; metinler yazar tarafından gözden geçirildi ve yayımlanan rakamlar yazar tarafından denetlendi.</p>
+    <p class="note">Ember’in yapay zekâ kullanım politikası uyarınca çıktının kalitesi ve doğruluğu konusundaki sorumluluk yazara aittir.</p>
+  </div>
+</div>
+
+  <footer>
+    <p data-i18n="footCopy"></p>
+    <p data-i18n="footCredit"></p>
+    <p data-i18n="footDisclaimer" class="disclaimer"></p>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+'use strict';
+// Bu sayfa hesap servisini çağırmaz; içerik statiktir. tools/check_methodology.py rakamları modelle karşılaştırır.
+const qLang = new URLSearchParams(location.search).get('lang');
+let LANG = (qLang === 'en' || qLang === 'tr') ? qLang : (localStorage.getItem('elx-lang') === 'en' ? 'en' : 'tr');
+
+const STR = {
+  navSim:    { tr: 'Simülatör', en: 'Simulator' },
+  navOrnek:  { tr: 'Elektrifikasyon Oranı Yanılgısı', en: 'Electrification Rate Fallacy' },
+  navOto:    { tr: 'Otomobillerin Elektrifikasyonu', en: 'Car Electrification' },
+  navHane:   { tr: 'Hanelerin Elektrifikasyonu', en: 'Home Electrification' },
+  navYontem: { tr: 'Yöntem ve Veri', en: 'Methodology' },
+  title:     { tr: 'Yöntem ve Veri', en: 'Methodology and data' },
+  footCopy:       ELX.FOOTER,
+  footCredit:     ELX.CREDIT,
+  footDisclaimer: ELX.DISCLAIMER,
+};
+const T = k => STR[k][LANG];
+
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = T('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = T(el.dataset.i18n); });
+  document.getElementById('langTr').classList.toggle('active', LANG === 'tr');
+  document.getElementById('langEn').classList.toggle('active', LANG === 'en');
+}
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l;
+  localStorage.setItem('elx-lang', l);
+  applyStatic();
+}
+document.getElementById('langTr').addEventListener('click', () => setLang('tr'));
+document.getElementById('langEn').addEventListener('click', () => setLang('en'));
+if (qLang === 'en' || qLang === 'tr') localStorage.setItem('elx-lang', LANG);
+applyStatic();
+</script>
+</body>
+</html>

@@ -1,13 +1,14 @@
 #!/bin/sh
 # Publish the site to the Ember Labs repository (ember-labs-org/turkiye-electrification-simulator).
 #
-# The Labs repo holds ONLY the site: docs/ (four pages, config.js, assets/style.css, .nojekyll).
+# The Labs repo holds ONLY the site: docs/ (four tool pages + methodology.html, config.js,
+# assets/style.css, .nojekyll).
 # This script mirrors docs/ from here into the Labs clone, applies the Labs branding overlay
 # (labs/config.js -> docs/config.js, labs/style.css -> docs/assets/style.css), verifies it,
 # commits docs/ and pushes. worker/, tools/, labs/ and docs/CNAME are never copied.
 #
 # One-time setup:  git clone https://github.com/ember-labs-org/turkiye-electrification-simulator.git ../elektrifikasyon-labs
-# Usage:           tools/publish_labs.sh [--dry-run] [--no-push] [-m "commit message"]
+# Usage:           tools/publish_labs.sh [--dry-run] [--no-push] [--overlay-from-upstream] [-m "commit message"]
 # Env:             LABS_REPO=/path/to/labs/clone   (default: ../elektrifikasyon-labs next to this repo)
 set -eu
 
@@ -18,6 +19,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
     --no-push) PUSH=0 ;;
+    --overlay-from-upstream) OVERLAY_FROM_UPSTREAM=1 ;;
     -m) shift; MSG=$1 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -48,10 +50,21 @@ if command -v osascript >/dev/null 2>&1; then
   osascript -l JavaScript -e "var s=\$.NSString.stringWithContentsOfFileEncodingError('$ROOT/labs/config.js',4,null).js; new Function(s); ''" >/dev/null \
     || die "labs/config.js does not parse as JavaScript"
 fi
+# The methodology page is static: its figures must match the model before it is published.
+python3 "$ROOT/tools/check_methodology.py" >/dev/null || die "docs/methodology.html is out of step with the model (run tools/check_methodology.py)"
 
 # ---- sync ----
 git -C "$LABS" checkout -q main
 git -C "$LABS" pull -q --ff-only origin main
+# The overlay is also edited on the Labs side (design, tracking). If the Labs copy differs from
+# labs/ here, stop instead of overwriting it: copy the newer file into labs/ first, or pass
+# --overlay-from-upstream when the change was made here on purpose.
+if [ "${OVERLAY_FROM_UPSTREAM:-0}" != 1 ] && [ -e "$LABS/docs/config.js" ]; then
+  cmp -s "$ROOT/labs/config.js" "$LABS/docs/config.js" \
+    || die "docs/config.js in the Labs repo differs from labs/config.js here (copy it back, or use --overlay-from-upstream)"
+  cmp -s "$ROOT/labs/style.css" "$LABS/docs/assets/style.css" \
+    || die "docs/assets/style.css in the Labs repo differs from labs/style.css here (copy it back, or use --overlay-from-upstream)"
+fi
 mkdir -p "$LABS/docs"
 rsync -a --delete --exclude CNAME --exclude .DS_Store "$ROOT/docs/" "$LABS/docs/"
 cp "$ROOT/labs/config.js" "$LABS/docs/config.js"

@@ -87,6 +87,7 @@
     <a href="ornek-hesaplama.html" data-i18n="navOrnek"></a>
     <a href="otomobil.html" class="active" data-i18n="navOto"></a>
     <a href="hane.html" data-i18n="navHane"></a>
+    <a href="methodology.html" data-i18n="navYontem"></a>
     <div class="lang">
       <button id="langTr" type="button">TR</button>
       <button id="langEn" type="button">EN</button>
@@ -179,6 +180,7 @@ const STR = {
   navOrnek: { tr: 'Elektrifikasyon Oranı Yanılgısı', en: 'Electrification Rate Fallacy' },
   navOto:   { tr: 'Otomobillerin Elektrifikasyonu', en: 'Car Electrification' },
   navHane:  { tr: 'Hanelerin Elektrifikasyonu', en: 'Home Electrification' },
+  navYontem:{ tr: 'Yöntem ve Veri', en: 'Methodology' },
   title:    { tr: 'Otomobil Dönüşümü', en: 'The Car Transition' },
   h1:       { tr: 'Otomobil Dönüşümü', en: 'The Car Transition' },
   sub:      { tr: "Türkiye'de 17 milyondan fazla otomobil var ve bunların yalnızca 430 bini elektrikli. Toplam otomobil içerisindeki elektrikli otomobil sayısını artırın. Elektrikli araç sayısı artışı (sektörün dönüşüm oranı) ile elektrifikasyon oranının nasıl ayrıştığını görün.",
@@ -219,8 +221,8 @@ const STR = {
   tmCapTpl: { tr: 'Adette elektrik payı: <b>{a}</b> · Enerjide elektrik payı: <b>{e}</b> · Toplam: <b>{t}</b>',
               en: 'Electric share by count: <b>{a}</b> · by energy: <b>{e}</b> · Total: <b>{t}</b>' },
   tmGhost:  { tr: 'Bugünkü toplam', en: 'Today’s total' },
-  footMethod:{ tr: '<b>Yöntem:</b> Park verisi TÜİK/EPDK derlemesidir (benzin 5.485.169 / dizel 5.707.030 / LPG 5.245.753 / hibrit 800.402 / elektrik 423.793 adet; kalan 34.942 araç "Diğer" olarak modellenir). Her yakıt türünün araç başına yıllık enerjisi, yıllık kilometre ve ortalama tüketim değerlerinden sunucu tarafında hesaplanır; katsayılar istemciye gönderilmez. Kaydırıcı arttıkça içten yanmalı araçlar tüm türlerden orantılı olarak elektrikliye dönüşür ve dönüşen araç kendi kilometresini korur.',
-               en: '<b>Method:</b> Fleet data is compiled from TÜİK/EPDK statistics (petrol 5,485,169 / diesel 5,707,030 / LPG 5,245,753 / hybrid 800,402 / electric 423,793 cars; the remaining 34,942 are modelled as "Other"). Each fuel type’s per-car annual energy is computed server-side from annual mileage and average consumption values; the coefficients are never sent to the client. As the slider rises, combustion cars convert to electric proportionally across all fuel types, and a converted car keeps its own mileage.' },
+  footMethod:{ tr: '<b>Yöntem:</b> Otomobil sayıları TÜİK’in Nisan 2026 sonu itibarıyla trafiğe kayıtlı otomobil verisidir (benzin 5.485.169 / dizel 5.707.030 / LPG 5.245.753 / hibrit 800.402 / elektrik 423.793 adet; yakıt cinsi bilinmeyen 34.942 araç "Diğer" olarak modellenir). Her yakıt türünün araç başına yıllık enerjisi, yıllık kilometre ve ortalama tüketim varsayımlarından sunucu tarafında hesaplanır; değerler Yöntem ve Veri sayfasındadır. Kaydırıcı arttıkça içten yanmalı araçlar tüm türlerden orantılı olarak elektrikliye dönüşür ve dönüşen araç kendi kilometresini korur.',
+               en: '<b>Method:</b> Car counts are TurkStat’s registered cars at the end of April 2026 (petrol 5,485,169 / diesel 5,707,030 / LPG 5,245,753 / hybrid 800,402 / electric 423,793 cars; the 34,942 cars of unknown fuel type are modelled as "Other"). Each fuel type’s per-car annual energy is computed server-side from annual mileage and average consumption assumptions; the values are listed on the Methodology page. As the slider rises, combustion cars convert to electric proportionally across all fuel types, and a converted car keeps its own mileage.' },
   footTr:   { tr: '<b>Türkiye etkisi:</b> En üstteki oran, ETKB 2025 dengesinde enerji dışı tüketim hariç nihai tüketim (elektrik 27.271,5 / toplam 126.380,9 bin TEP, pay %21,58) üzerine yalnızca bu sayfadaki otomobil dönüşümünün eklediği elektrik ve azalttığı yakıt işlenerek hesaplanır; diğer tüm sektörler sabit kabul edilir. 1 bin TEP = 11,63 GWh.',
               en: '<b>National impact:</b> The rate at the top applies only this page’s car-transition deltas — added electricity and displaced fuel — to 2025 final consumption excluding non-energy use (electricity 27,271.5 / total 126,380.9 ktoe, share 21.58%); all other sectors are held constant. 1 ktoe = 11.63 GWh.' },
   footRead: { tr: "<b>Okuma:</b> Bugün araçların %2,4'ü elektrikli ama parkın enerjisindeki payı yalnızca ~%0,9 — elektrikli araç aynı kilometreyi 3-4 kat az enerjiyle gittiği için enerji payı adet payının hep altında kalır. Tam elektrifikasyonda park, ~150 TWh'lik yakıt yerine ~45 TWh elektrik tüketir.",
